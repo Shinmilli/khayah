@@ -10,6 +10,7 @@ import { Pagination } from '../components/Pagination'
 import { fetchPostsByKindAndRegion } from '../services/api'
 import type { Post } from '../types/post'
 import { paginate } from '../utils/paginate'
+import { draftEnOr } from '../i18n/draftEn'
 import { useLocale } from '../i18n/LocaleContext'
 import { PATH, PROJECT_SLUG_TO_REGION, canonicalProjectRegion, projectRegionHref } from '../i18n/routes'
 import { pageHeroImageForPath } from '../constants/pageHeroImages'
@@ -56,6 +57,7 @@ export function ProjectsPage({
 }) {
   const params = useParams()
   const { locale, localize, messages } = useLocale()
+  const label = (value: string) => (locale === 'en' ? draftEnOr(value).replace(/\s*→\s*$/, '') : value)
   const projectSets = useProjectSets()
   const biz = useBizSupport()
   const pj = messages.pages.projects
@@ -200,13 +202,13 @@ projectList === 'overseas-education'
 projectList
             ? live?.heroLabel ||
               (projectList === 'domestic'
-                ? 'DOMESTIC PROGRAMS'
+                ? 'PROGRAMS IN KOREA'
                 : projectList === 'overseas-education'
-                  ? 'OVERSEAS · EDUCATION'
+                  ? 'GLOBAL · EDUCATION'
                   : projectList === 'volunteer'
-                    ? 'OVERSEAS · VOLUNTEERS'
+                    ? 'GLOBAL · VOLUNTEERS'
                     : projectList === 'overseas'
-                      ? 'OVERSEAS PROGRAMS'
+                      ? 'GLOBAL PROGRAMS'
                       : projectList === 'research'
                         ? 'RESEARCH'
                         : undefined)
@@ -257,22 +259,22 @@ projectList
       {projectList === 'research' ? (
         <section className="dom-more dom-more--after">
           <div className="dom-wrap">
-            <p className="dom-kicker">MORE · 다른 사업 보기</p>
+            <p className="dom-kicker">{label('MORE · 다른 사업 보기')}</p>
             <div className="dom-more__row">
               <Link className="dom-go" to={localize('/business/domestic')}>
-                국내사업
+                {label('국내사업')}
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B11E3B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </Link>
               <Link className="dom-go" to={localize('/business/overseas')}>
-                해외사업
+                {label('해외사업')}
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B11E3B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </Link>
               <Link className="dom-go" to={localize('/business/social')}>
-                소셜비즈니스
+                {label('소셜비즈니스')}
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B11E3B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
@@ -284,22 +286,22 @@ projectList
       {projectList === 'overseas' ? (
         <section className="dom-more dom-more--after">
           <div className="dom-wrap">
-            <p className="dom-kicker">MORE · 다른 사업 보기</p>
+            <p className="dom-kicker">{label('MORE · 다른 사업 보기')}</p>
             <div className="dom-more__row">
               <Link className="dom-go" to={localize('/business/domestic')}>
-                국내사업
+                {label('국내사업')}
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B11E3B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </Link>
               <Link className="dom-go" to={localize('/business/advocacy')}>
-                연구사업
+                {label('연구사업')}
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B11E3B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </Link>
               <Link className="dom-go" to={localize('/business/social')}>
-                소셜비즈니스
+                {label('소셜비즈니스')}
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B11E3B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
@@ -311,22 +313,22 @@ projectList
       {projectList === 'volunteer' ? (
         <section className="dom-more dom-more--after">
           <div className="dom-wrap">
-            <p className="dom-kicker">MORE · 다른 사업 보기</p>
+            <p className="dom-kicker">{label('MORE · 다른 사업 보기')}</p>
             <div className="dom-more__row">
               <Link className="dom-go" to={localize('/business/overseas/education')}>
-                해외 교육
+                {label('해외 교육')}
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B11E3B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </Link>
               <Link className="dom-go" to={localize('/business/domestic')}>
-                국내사업
+                {label('국내사업')}
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B11E3B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </Link>
               <Link className="dom-go" to={localize('/business/advocacy')}>
-                연구사업
+                {label('연구사업')}
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B11E3B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
@@ -338,22 +340,22 @@ projectList
       {projectList === 'overseas-education' ? (
         <section className="dom-more dom-more--after">
           <div className="dom-wrap">
-            <p className="dom-kicker">MORE · 다른 사업 보기</p>
+            <p className="dom-kicker">{label('MORE · 다른 사업 보기')}</p>
             <div className="dom-more__row">
               <Link className="dom-go" to={localize('/business/overseas/volunteer')}>
-                해외봉사단
+                {label('해외봉사단')}
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B11E3B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </Link>
               <Link className="dom-go" to={localize('/business/domestic')}>
-                국내사업
+                {label('국내사업')}
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B11E3B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </Link>
               <Link className="dom-go" to={localize('/business/advocacy')}>
-                연구사업
+                {label('연구사업')}
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B11E3B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
@@ -365,22 +367,22 @@ projectList
       {projectList === 'domestic' ? (
         <section className="dom-more dom-more--after">
           <div className="dom-wrap">
-            <p className="dom-kicker">MORE · 다른 사업 보기</p>
+            <p className="dom-kicker">{label('MORE · 다른 사업 보기')}</p>
             <div className="dom-more__row">
               <Link className="dom-go" to={localize('/business/overseas')}>
-                해외사업
+                {label('해외사업')}
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B11E3B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </Link>
               <Link className="dom-go" to={localize('/business/advocacy')}>
-                연구사업
+                {label('연구사업')}
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B11E3B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </Link>
               <Link className="dom-go" to={localize('/business/social')}>
-                소셜비즈니스
+                {label('소셜비즈니스')}
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B11E3B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>

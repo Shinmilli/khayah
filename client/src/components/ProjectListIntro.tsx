@@ -1,4 +1,6 @@
 import { Fragment } from 'react'
+import { draftEnOr } from '../i18n/draftEn'
+import { useLocale } from '../i18n/LocaleContext'
 import type { ProjectListKind } from '../features/projects/publicProjectSets'
 import '../styles/project-list-intro.css'
 
@@ -13,10 +15,11 @@ type Intro = {
   band: 'white' | 'gray'
 }
 
-function shownKicker(intro: Intro | undefined, fallback: string, on: boolean) {
-  if (!on) return fallback
+function shownKicker(intro: Intro | undefined, fallback: string, on: boolean, english: boolean) {
+  if (!on) return english ? draftEnOr(fallback) : fallback
   const [fallbackEn, ...rest] = fallback.split(' · ')
   const en = intro?.kicker || fallbackEn
+  if (english) return draftEnOr(en)
   const ko = intro?.kickerKo || rest.join(' · ')
   return [en, ko].filter(Boolean).join(' · ')
 }
@@ -30,19 +33,23 @@ function hasIntro(intro?: Intro) {
 }
 
 function Title({ text, emphasis }: { text: string; emphasis: string }) {
-  const at = emphasis ? text.indexOf(emphasis) : -1
-  if (at < 0) return text
+  const { locale } = useLocale()
+  const title = locale === 'en' ? draftEnOr(text) : text
+  const mark = locale === 'en' ? draftEnOr(emphasis) : emphasis
+  const at = mark ? title.indexOf(mark) : -1
+  if (at < 0) return title
   return (
     <>
-      {text.slice(0, at)}
-      <span>{emphasis}</span>
-      {text.slice(at + emphasis.length)}
+      {title.slice(0, at)}
+      <span>{mark}</span>
+      {title.slice(at + mark.length)}
     </>
   )
 }
 
 function Lead({ text }: { text: string }) {
-  const lines = text.split('\n')
+  const { locale } = useLocale()
+  const lines = (locale === 'en' ? draftEnOr(text) : text).split('\n')
   return (
     <>
       {lines.map((line, index) => (
@@ -64,11 +71,12 @@ function SplitHero({
   fallback: { kicker: string; title: string; emphasis: string; lead: string }
   photo: { src: string; alt: string }
 }) {
+  const { locale } = useLocale()
   const on = hasIntro(intro)
-  const kicker = shownKicker(intro, fallback.kicker, on)
-  const title = on ? intro?.title || fallback.title : fallback.title
-  const emphasis = on ? intro?.emphasis || fallback.emphasis : fallback.emphasis
-  const lead = on ? intro?.lead || fallback.lead : fallback.lead
+  const kicker = shownKicker(intro, fallback.kicker, on, locale === 'en')
+  const title = locale === 'en' ? draftEnOr(on ? intro?.title || fallback.title : fallback.title) : on ? intro?.title || fallback.title : fallback.title
+  const emphasis = locale === 'en' ? draftEnOr(on ? intro?.emphasis || fallback.emphasis : fallback.emphasis) : on ? intro?.emphasis || fallback.emphasis : fallback.emphasis
+  const lead = locale === 'en' ? draftEnOr(on ? intro?.lead || fallback.lead : fallback.lead) : on ? intro?.lead || fallback.lead : fallback.lead
   const side = intro?.photoSide || 'right'
   const center = side === 'none'
   return (
@@ -104,14 +112,16 @@ function SplitHero({
 }
 
 function Fact({ value, unit, label, note }: { value: string; unit: string; label: string; note: string }) {
+  const { locale } = useLocale()
+  const t = (copy: string) => (locale === 'en' ? draftEnOr(copy) : copy)
   return (
     <div className="pli-fact">
       <b>
         {value}
-        <small>{unit}</small>
+        <small>{t(unit)}</small>
       </b>
-      <strong>{label}</strong>
-      <span>{note}</span>
+      <strong>{t(label)}</strong>
+      <span>{t(note)}</span>
     </div>
   )
 }
@@ -129,6 +139,8 @@ export function ProjectListIntro({
   intro?: Intro
   part?: 'all' | 'intro' | 'facts' | 'flow'
 }) {
+  const { locale } = useLocale()
+  const t = (value: string) => (locale === 'en' ? draftEnOr(value) : value)
   const want = (name: 'intro' | 'facts' | 'flow') => part === 'all' || part === name
   if (kind === 'domestic') {
     const introOn = want('intro') && hasIntro(intro)
@@ -138,7 +150,7 @@ export function ProjectListIntro({
       <>
         {introOn ? (
           <section className={`pli-hero${intro?.align === 'left' ? '' : ' pli-hero--center'}`}>
-            {intro?.kicker ? <p className="pli-kicker">{intro.kicker}</p> : null}
+            {intro?.kicker ? <p className="pli-kicker">{t(intro.kicker)}</p> : null}
             {intro?.title ? (
               <h2 className="pli-title">
                 <Title text={intro.title} emphasis={intro.emphasis} />
@@ -168,13 +180,13 @@ export function ProjectListIntro({
 
   if (kind === 'overseas-education') {
     if (!want('intro')) return null
-    const title = intro?.title || '현장에서 운영 중인 해외 교육사업'
-    const emphasis = intro?.emphasis || '해외 교육사업'
-    const lead = intro?.lead || '기초를 다지고 미래를 여는 교육을 현지와 함께 만듭니다.'
+    const title = t(intro?.title || '현장에서 운영 중인 해외 교육사업')
+    const emphasis = t(intro?.emphasis || '해외 교육사업')
+    const lead = t(intro?.lead || '기초를 다지고 미래를 여는 교육을 현지와 함께 만듭니다.')
     const highlighted = emphasis && title.includes(emphasis) ? title.replace(emphasis, `\u0000${emphasis}\u0000`).split('\u0000') : [title]
     return (
       <section className={`pli-hero${intro?.align === 'left' ? '' : ' pli-hero--center'}`}>
-        <p className="pli-kicker">{intro?.kicker || 'OVERSEAS EDUCATION · 해외 교육사업'}</p>
+        <p className="pli-kicker">{t(intro?.kicker || 'OVERSEAS EDUCATION · 해외 교육사업')}</p>
         <h2 className="pli-title">
           {highlighted.map((part, index) => (part === emphasis ? <span key={index}>{part}</span> : part))}
         </h2>
@@ -271,8 +283,8 @@ export function ProjectListIntro({
         <div className="pli-wrap">
           <div className="pli-cycle-head">
             <div>
-              <p className="pli-kicker">RESEARCH CYCLE · 연구의 흐름</p>
-              <h2 className="pli-cycle-title">현장에서 시작해 현장으로 돌아갑니다</h2>
+              <p className="pli-kicker">{t('RESEARCH CYCLE · 연구의 흐름')}</p>
+              <h2 className="pli-cycle-title">{t('현장에서 시작해 현장으로 돌아갑니다')}</h2>
             </div>
           </div>
           <div className="pli-steps">
@@ -280,16 +292,16 @@ export function ProjectListIntro({
               flow.map((step, index) => (
                 <div key={`${step.name}-${index}`} className={`pli-step${index === flow.length - 1 ? ' is-last' : ''}`}>
                   <i>{index + 1}</i>
-                  <b>{step.name}</b>
-                  <span>{step.body}</span>
+                  <b>{t(step.name)}</b>
+                  <span>{t(step.body)}</span>
                 </div>
               ))
             ) : (
             <>
             <div className="pli-step">
               <i>1</i>
-              <b>현장</b>
-              <span>사업 현장에서 문제와 질문 발견</span>
+              <b>{t('현장')}</b>
+              <span>{t('사업 현장에서 문제와 질문 발견')}</span>
             </div>
             <span className="pli-arrow" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -298,8 +310,8 @@ export function ProjectListIntro({
             </span>
             <div className="pli-step">
               <i>2</i>
-              <b>연구</b>
-              <span>참여자·전문가와 원인과 해법 탐구</span>
+              <b>{t('연구')}</b>
+              <span>{t('참여자·전문가와 원인과 해법 탐구')}</span>
             </div>
             <span className="pli-arrow" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -308,8 +320,8 @@ export function ProjectListIntro({
             </span>
             <div className="pli-step">
               <i>3</i>
-              <b>모델화</b>
-              <span>커리큘럼·워크북·교재로 정리</span>
+              <b>{t('모델화')}</b>
+              <span>{t('커리큘럼·워크북·교재로 정리')}</span>
             </div>
             <span className="pli-arrow" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -318,8 +330,8 @@ export function ProjectListIntro({
             </span>
             <div className="pli-step is-last">
               <i>4</i>
-              <b>적용·공유</b>
-              <span>국내외 사업에 적용하고 강의로 확산</span>
+              <b>{t('적용·공유')}</b>
+              <span>{t('국내외 사업에 적용하고 강의로 확산')}</span>
             </div>
             </>
             )}

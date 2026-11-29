@@ -120,9 +120,9 @@ export function BusinessHubCards({ hub }: { hub: BusinessHub }) {
           </div>
         </section>
         {others.length > 0 ? (
-          <section className="dom-more" aria-label="다른 사업 보기">
+          <section className="dom-more" aria-label={locale === 'en' ? 'Explore More Programs' : '다른 사업 보기'}>
             <div className="dom-wrap">
-              <p className="dom-kicker">MORE · 다른 사업 보기</p>
+              <p className="dom-kicker">{locale === 'en' ? 'MORE · Explore More Programs' : 'MORE · 다른 사업 보기'}</p>
               <div className="dom-more__row">
                 {others.map((section) => (
                   <Link key={section.key} className="dom-go" to={localize(section.to)}>

@@ -19,8 +19,8 @@ const COPY = {
   },
   en: {
     eyebrow: 'MAINTENANCE',
-    org: 'Khayah International',
-    logoAlt: 'Khayah International',
+    org: 'KHAYAH International',
+    logoAlt: 'KHAYAH International',
   },
 } as const
 

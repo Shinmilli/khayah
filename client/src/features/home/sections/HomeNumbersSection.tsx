@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { draftEnOr } from '../../../i18n/draftEn'
 import { useLocale } from '../../../i18n/LocaleContext'
 import { useImpactPage } from '../../impact/useImpactPage'
 
@@ -11,7 +12,8 @@ export function HomeNumbersSection() {
   if (!impact || !shown) return null
 
   const en = locale === 'en'
-  const text = (primary: string | undefined, fallback: string | undefined) => primary?.trim() || (en ? fallback?.trim() || '' : '')
+  const text = (primary: string | undefined, fallback: string | undefined) =>
+    primary?.trim() || (en ? draftEnOr(fallback?.trim() || '') : '')
   const title = text(en ? impact.homeTitleEn : impact.homeTitle, impact.homeTitle)
   if (!title) return null
 
@@ -29,6 +31,7 @@ export function HomeNumbersSection() {
       ...item,
       label: text(en ? item.labelEn : item.label, item.label),
       note: text(en ? item.noteEn : item.note, item.note),
+      unit: en ? draftEnOr(item.unit) : item.unit,
     }))
     .filter((item) => item.label)
 
@@ -43,7 +46,7 @@ export function HomeNumbersSection() {
           {lead ? <p>{lead}</p> : null}
         </div>
         {impact.public ? (
-          <Link to={glanceHref}>{en ? 'Khayah at a glance →' : '한눈에 보는 카야 →'}</Link>
+          <Link to={glanceHref}>{en ? 'KHAYAH at a glance →' : '한눈에 보는 카야 →'}</Link>
         ) : null}
       </div>
       <div className="home-numbers__grid">

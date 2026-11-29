@@ -18,7 +18,7 @@ export const DEFAULT_MAINTENANCE: MaintenanceDocument = {
   messageKo:
     '더 안정적인 서비스를 위해 사이트를 점검하고 있습니다.\n조금만 기다려 주시면 곧 다시 찾아뵙겠습니다.',
   messageEn:
-    'Khayah is temporarily unavailable while we carry out maintenance.\nPlease visit again in a little while.',
+    'KHAYAH is temporarily unavailable while we carry out maintenance.\nPlease visit again in a little while.',
 }
 
 export const MAINTENANCE_CHANGED_EVENT = 'khayah-maintenance-changed'

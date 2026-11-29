@@ -204,6 +204,10 @@ export const SUPPORT_METHOD_PAGE_HTML = `
       <span class="sup-kicker">SUPPORT GUIDE</span>
       <h1 class="sup-title" data-k="method.title">후원 방법</h1>
       <p data-k="method.lead">후원 신청부터 납부, 기부금 영수증까지 한 곳에서 안내해 드립니다.</p>
+      <nav class="sup-pills" aria-label="후원자 구분">
+        <a class="sup-pill" href="#happy">국내 후원자</a>
+        <a class="sup-pill" href="#overseas-donors">해외 후원자</a>
+      </nav>
       <nav class="sup-pills" aria-label="이 페이지 목차">
         <a class="sup-pill" href="#happy">해피나눔 안내</a>
         <a class="sup-pill" href="#steps">신청 절차</a>
@@ -213,6 +217,15 @@ export const SUPPORT_METHOD_PAGE_HTML = `
       </nav>
     </section>
   </div>
+
+  <section id="overseas-donors" class="sup-band">
+    <div class="sup-wrap">
+      <span class="sup-kicker">OVERSEAS DONORS</span>
+      <h2 class="sup-h2">해외 후원자</h2>
+      <p>한국 외 지역에서 후원하실 때는 이메일 또는 전화로 문의해 주시면 해외송금 방법을 안내해 드립니다.</p>
+      <p><a href="mailto:khayahinternational@gmail.com">khayahinternational@gmail.com</a> · 070-5121-2198</p>
+    </div>
+  </section>
 
   <section id="happy" class="sup-band" data-sec="method.happy">
     <div class="sup-wrap sup-two">

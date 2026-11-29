@@ -5,6 +5,7 @@ import { KhayahSectionNav } from '../components/KhayahSectionNav'
 import { pageHeroImageForPath } from '../constants/pageHeroImages'
 import { PATH } from '../i18n/routes'
 import { getDesignPage } from '../constants/pagesContent'
+import { draftEnOr } from '../i18n/draftEn'
 import { useLocale } from '../i18n/LocaleContext'
 import {
   parseAboutTab,
@@ -94,13 +95,20 @@ export function KhayahAboutHubPage() {
   const showIntro = activeTab !== 'org'
   const heroHidden = showIntro && kayaFields?.['intro.heroOn'] === '0'
   const heroEyebrow = activeTab === 'org' ? 'ORGANIZATION' : kayaFields?.['intro.heroLabel']?.trim() || 'ABOUT KHAYAH'
+  const koreanHeroTitle = kayaFields?.['intro.heroTitle']?.trim() || ''
+  const englishHeroField = kayaFields?.['intro.heroTitle.en']?.trim() || ''
+  const cmsHero =
+    englishHeroField && !/[가-힣]/.test(englishHeroField) && !/overveiw/i.test(englishHeroField)
+      ? englishHeroField
+      : ''
+  const englishHeroTitle = cmsHero || messages.nav.links.aboutKhayah
   const heroTitle =
     activeTab === 'org'
       ? messages.nav.links.org
       : showIntro
-        ? (locale === 'en' ? kayaFields?.['intro.heroTitle.en'] : kayaFields?.['intro.heroTitle'])?.trim() ||
-          kayaFields?.['intro.heroTitle']?.trim() ||
-          messages.nav.links.aboutKhayah
+        ? locale === 'en'
+          ? englishHeroTitle
+          : koreanHeroTitle || messages.nav.links.aboutKhayah
         : messages.nav.links.aboutKhayah
   const introBlocks = introParts
     ? kayaSectionOrder(kayaFields?.['kaya.sectionOrder']).flatMap((id) => {
@@ -114,16 +122,13 @@ export function KhayahAboutHubPage() {
 
   const crumbs = useMemo(() => {
     const about = { label: messages.nav.top.khayah, to: '/about/khayah' }
-    const introLabel =
-      (locale === 'en' ? kayaFields?.['intro.heroTitle.en'] : kayaFields?.['intro.heroTitle'])?.trim() ||
-      kayaFields?.['intro.heroTitle']?.trim() ||
-      messages.nav.links.aboutKhayah
+    const introLabel = locale === 'en' ? englishHeroTitle : koreanHeroTitle || messages.nav.links.aboutKhayah
     const intro = { label: introLabel, to: '/about/khayah' }
     if (activeTab === 'org') {
       return [about, { label: messages.nav.links.org, to: '/about/khayah?tab=org' }]
     }
     return [about, intro]
-  }, [activeTab, locale, kayaFields, messages.nav])
+  }, [activeTab, locale, englishHeroTitle, koreanHeroTitle, messages.nav])
 
   return (
     <div className="khayah-about-hub">
@@ -193,16 +198,16 @@ function KhayahNumbers({ publicImpact }: { publicImpact: boolean }) {
   const impact = useImpactPage()
   const en = locale === 'en'
   const pick = (primary: string | undefined, fallback: string | undefined) =>
-    primary?.trim() || (en ? fallback?.trim() || '' : '')
-  const title = pick(en ? impact?.homeTitleEn : impact?.homeTitle, impact?.homeTitle) || (en ? 'The road Khayah has walked' : '카야가 함께 걸어온 길')
-  const lead = pick(en ? impact?.homeLeadEn : impact?.homeLead, impact?.homeLead) || (en ? 'We have walked for ten years, believing in the growth of one person.' : '한 사람의 성장을 믿으며 10년 동안 이어온 걸음을 전합니다.')
+    primary?.trim() || (en ? draftEnOr(fallback?.trim() || '') : fallback?.trim() || '')
+  const title = pick(en ? impact?.homeTitleEn : impact?.homeTitle, impact?.homeTitle)
+  const lead = pick(en ? impact?.homeLeadEn : impact?.homeLead, impact?.homeLead)
   const note = pick(en ? impact?.homeNoteEn : impact?.homeNote, impact?.homeNote)
   const cards = (impact?.homeNumbers ?? [])
     .filter((item) => item.enabled !== false)
     .map((item) => ({
       label: pick(en ? item.labelEn : item.label, item.label),
       value: item.value,
-      unit: item.unit,
+      unit: en ? draftEnOr(item.unit) : item.unit,
       note: pick(en ? item.noteEn : item.note, item.note),
     }))
     .filter((item) => item.label)
@@ -216,7 +221,7 @@ function KhayahNumbers({ publicImpact }: { publicImpact: boolean }) {
             {lead ? <p>{lead}</p> : null}
           </div>
           {publicImpact ? (
-            <a href={localize('/business/impact')}>{en ? 'Khayah at a glance →' : '한눈에 보는 카야 →'}</a>
+            <a href={localize('/business/impact')}>{en ? 'KHAYAH at a glance →' : '한눈에 보는 카야 →'}</a>
           ) : null}
         </div>
         <div className="kaya-numbers__grid">

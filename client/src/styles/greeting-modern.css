@@ -136,7 +136,7 @@
   line-height: 1.3;
   letter-spacing: -0.01em;
   color: var(--gm-text);
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .page-content-wrapper .page-body .greeting-modern .sidebar-sub {

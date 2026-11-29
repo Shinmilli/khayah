@@ -1,3 +1,4 @@
+import { draftEnOr } from '../../../i18n/draftEn'
 import { useLocale } from '../../../i18n/LocaleContext'
 import { useSiteCommon } from '../../site/useSiteCommon'
 import { normalizeHref } from '../../../utils/hrefs'
@@ -44,7 +45,7 @@ export function PartnersSection() {
     .sort((a, b) => a.order - b.order)
   const row = (copy: number) =>
     logos.map((logo) => {
-      const name = locale === 'en' ? logo.nameEn || logo.nameKo : logo.nameKo
+      const name = locale === 'en' ? logo.nameEn || draftEnOr(logo.nameKo) : logo.nameKo
       const img = <img className="partner-logo" src={logo.logo} alt={copy === 0 ? name : ''} />
       const key = `${logo.id}-${copy}`
       return logo.href ? (

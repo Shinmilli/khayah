@@ -8,6 +8,7 @@ import { formatWon } from '../features/financial-report/financialReportDefaults'
 import type { FinancialReportsPublicDocument } from '../features/financial-report/financialReportTypes'
 import { fetchFinancialReports } from '../services/api'
 import { fieldsForLocale } from '../features/content/fieldText'
+import { draftEnOr } from '../i18n/draftEn'
 import { useLocale } from '../i18n/LocaleContext'
 import { useKayaPages } from '../features/kaya/useKayaPages'
 import { donateHref, useBizSupport } from '../features/biz/useBizSupport'
@@ -121,7 +122,8 @@ export function FinancialReportPage() {
   const kaya = useKayaPages()
   const biz = useBizSupport()
   const kayaFields = fieldsForLocale(kaya?.fields ?? {}, locale)
-  const ko = (key: string, fallback: string) => kayaFields[key]?.trim() || fallback
+  const show = (value: string) => (locale === 'en' ? draftEnOr(value) : value)
+  const ko = (key: string, fallback: string) => show(kayaFields[key]?.trim() || fallback)
   const fr = messages.pages.financialReport
   const nav = messages.nav
   const [doc, setDoc] = useState<FinancialReportsPublicDocument | null>(null)
@@ -365,7 +367,7 @@ export function FinancialReportPage() {
             return (
               <a key={item.id} className="fr-disclose__row" href={normalizeHref(item.href)} target="_blank" rel="noopener noreferrer">
                 <span>{no}</span>
-                <span>{item.label}</span>
+                <span>{show(item.label)}</span>
                 <span aria-hidden="true">→</span>
               </a>
             )
@@ -383,13 +385,13 @@ export function FinancialReportPage() {
               className="fr-disclose__row"
               onClick={() =>
                 openYearPdf(url, `${report.year}년 ${item.label}.pdf`, {
-                  title: `${item.label} PDF`,
-                  body: `${report.year}년 ${item.label} PDF가 없습니다.`,
+                  title: show(`${item.label} PDF`),
+                  body: show(`${report.year}년 ${item.label} PDF가 없습니다.`),
                 })
               }
             >
               <span>{no}</span>
-              <span>{item.label}</span>
+              <span>{show(item.label)}</span>
               <span>PDF</span>
             </button>
           )
@@ -413,7 +415,7 @@ export function FinancialReportPage() {
           <>
             <section className="fr-intro" style={{ order: 0 }} hidden={!transOn('hero')}>
               <div className="fr-intro__copy">
-                <p className="fr-kicker">TRANSPARENCY · 투명경영</p>
+                <p className="fr-kicker">{show('TRANSPARENCY · 투명경영')}</p>
                 <h2
                   dangerouslySetInnerHTML={{
                     __html: layoutTitle(
@@ -443,7 +445,7 @@ export function FinancialReportPage() {
           <>
             <section className="fr-principles" hidden={!transOn('principles')} style={{ order: transMoving.indexOf('principles') + 1 }}>
               <div className="fr-principles__copy">
-                <p className="fr-kicker">ACCOUNTABILITY · 투명경영 원칙</p>
+                <p className="fr-kicker">{show('ACCOUNTABILITY · 투명경영 원칙')}</p>
                 <h2
                   dangerouslySetInnerHTML={{
                     __html: layoutTitle(ko('trans.principlesTitle', '감사와 공시로 재정의 투명성을 지킵니다.'), '재정의 투명성'),
@@ -456,14 +458,14 @@ export function FinancialReportPage() {
                   .map((item, index) => (
                     <article key={`${item.title}-${index}`}>
                       <span>{String(index + 1).padStart(2, '0')}</span>
-                      <h3>{item.title}</h3>
-                      <p>{item.body}</p>
+                      <h3>{show(item.title)}</h3>
+                      <p>{show(item.body)}</p>
                     </article>
                   ))}
               </div>
             </section>
             <section className="fr-compliance" hidden={!transOn('compliance')} style={{ order: transMoving.indexOf('compliance') + 1 }}>
-              <p className="fr-kicker">COMPLIANCE · 공시·준수 현황</p>
+              <p className="fr-kicker">{show('COMPLIANCE · 공시·준수 현황')}</p>
               <h2
                 dangerouslySetInnerHTML={{
                   __html: layoutTitle(
@@ -477,8 +479,8 @@ export function FinancialReportPage() {
                   .filter((item) => item.dt.trim() || item.dd.trim())
                   .map((item, index) => (
                     <div key={`${item.dt}-${index}`}>
-                      <dt>{item.dt}</dt>
-                      <dd>{item.dd}</dd>
+                      <dt>{show(item.dt)}</dt>
+                      <dd>{show(item.dd)}</dd>
                     </div>
                   ))}
               </dl>
@@ -536,7 +538,7 @@ export function FinancialReportPage() {
           <section className="fr-finance" hidden={!transOn('reports')} style={{ order: transMoving.indexOf('reports') + 1 }}>
             <div className="fr-finance__head">
               <div>
-                <p className="fr-kicker">FINANCIAL REPORT · 연도별 재무보고</p>
+                <p className="fr-kicker">{show('FINANCIAL REPORT · 연도별 재무보고')}</p>
                 <h2>연도별 재무보고</h2>
                 <p>이사회 승인과 결산 공시를 마친 연도별 결산 자료를 기준으로 작성되었습니다.</p>
               </div>

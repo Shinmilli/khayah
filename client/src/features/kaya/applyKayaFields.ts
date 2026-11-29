@@ -8,10 +8,18 @@ function esc(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
+const BADGE_EN: Record<string, string> = {
+  이사: 'Board Member',
+  상임이사: 'Executive Director',
+  감사: 'Auditor',
+  전문위원: 'Advisor',
+}
+
 function memberCell(row: KayaMember, locale: Locale): string {
   const name = locale === 'en' ? row.nameEn.trim() || row.name : row.name
   const role = locale === 'en' ? row.bioEn.trim() || row.role : row.role
-  return `<div class="khayah-board-cell" role="listitem"><div class="khayah-board-name"><span>${esc(row.badge)}</span> ${esc(name)}</div><div class="khayah-board-role">${esc(role)}</div></div>`
+  const badge = locale === 'en' ? BADGE_EN[row.badge] || row.badge : row.badge
+  return `<div class="khayah-board-cell" role="listitem"><div class="khayah-board-name"><span>${esc(badge)}</span> ${esc(name)}</div><div class="khayah-board-role">${esc(role)}</div></div>`
 }
 
 export function applyKayaFields(root: HTMLElement, doc: KayaPagesDocument, locale: Locale = 'ko') {

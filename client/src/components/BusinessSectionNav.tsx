@@ -53,7 +53,7 @@ export function BusinessSectionNav() {
   return (
       <>
         <div className="biz-nav">
-          <nav className="biz-nav__row" aria-label="사업 메뉴">
+          <nav className="biz-nav__row" aria-label={locale === 'en' ? 'Programs' : '사업 메뉴'}>
             {sections.map((section) => {
               const active = section.key === current.key
               return (
@@ -70,7 +70,7 @@ export function BusinessSectionNav() {
           </nav>
         </div>
         <div className="biz-subnav">
-          <nav className="biz-nav__row" aria-label="사업 하위 메뉴">
+          <nav className="biz-nav__row" aria-label={locale === 'en' ? 'Program menu' : '사업 하위 메뉴'}>
             {sub.map((item, index) => {
               const activeItem = [...sub].reverse().find((entry) => path === entry.to || path.startsWith(`${entry.to}/`))
               const active = activeItem?.to === item.to

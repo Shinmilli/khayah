@@ -312,7 +312,7 @@ export function Header() {
             to={loc('/')}
             className={`site-header__logo${rotateSlogan ? '' : ' site-header__logo--still'}`}
             rel="home"
-            aria-label={SITE_NAME}
+            aria-label={locale === 'en' ? 'KHAYAH International' : SITE_NAME}
             style={
               rotateSlogan
                 ? ({
@@ -413,7 +413,7 @@ export function Header() {
                                 <>
                                   About
                                   <br />
-                                  Khayah
+                                  KHAYAH
                                 </>
                               ) : (
                                 topLabel(col.topKey)

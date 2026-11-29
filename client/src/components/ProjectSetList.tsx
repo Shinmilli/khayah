@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { draftEnOr } from '../i18n/draftEn'
+import { useLocale } from '../i18n/LocaleContext'
 import type { ProjectField, ProjectSet } from '../features/projects/projectSetTypes'
 import { PROJECT_FIELDS } from '../features/projects/projectSetTypes'
 import '../styles/project-set.css'
@@ -9,7 +11,7 @@ function filled(value: string | undefined | null): value is string {
   return Boolean(value && value.trim())
 }
 
-function ProjectSlides({ item }: { item: ProjectSet }) {
+function ProjectSlides({ item, previousLabel, nextLabel }: { item: ProjectSet; previousLabel: string; nextLabel: string }) {
   const slides = item.slides.filter((slide) => filled(slide.src))
   const [index, setIndex] = useState(0)
   if (slides.length === 0) return null
@@ -22,10 +24,10 @@ function ProjectSlides({ item }: { item: ProjectSet }) {
       <img src={current.src} alt={current.alt} />
       {several ? (
         <>
-          <button type="button" className="pset-nav pset-nav--prev" aria-label="이전 사진" onClick={() => go(-1)}>
+          <button type="button" className="pset-nav pset-nav--prev" aria-label={previousLabel} onClick={() => go(-1)}>
             ‹
           </button>
-          <button type="button" className="pset-nav pset-nav--next" aria-label="다음 사진" onClick={() => go(1)}>
+          <button type="button" className="pset-nav pset-nav--next" aria-label={nextLabel} onClick={() => go(1)}>
             ›
           </button>
           <span className="pset-count">
@@ -62,7 +64,7 @@ export function projectHasVisibleContent(item: ProjectSet): boolean {
   )
 }
 
-function ProjectCard({ item }: { item: ProjectSet }) {
+function ProjectCard({ item, t }: { item: ProjectSet; t: (value: string) => string }) {
   const paragraphs = item.paragraphs.filter(filled)
   const steps = visibleSteps(item)
   const facts = visibleFacts(item)
@@ -70,9 +72,9 @@ function ProjectCard({ item }: { item: ProjectSet }) {
     typeof item.emphasizeLast === 'boolean' ? item.emphasizeLast : steps.some((step) => step.emphasis)
   const photos = item.photos.filter((photo) => filled(photo.src))
   const meta = [
-    filled(item.period) ? { label: '기간', value: item.period } : null,
-    filled(item.audience) ? { label: '대상', value: item.audience } : null,
-    filled(item.partner) ? { label: '협력', value: item.partner } : null,
+    filled(item.period) ? { label: t('기간'), value: t(item.period) } : null,
+    filled(item.audience) ? { label: t('대상'), value: t(item.audience) } : null,
+    filled(item.partner) ? { label: t('협력'), value: t(item.partner) } : null,
   ].filter((row): row is { label: string; value: string } => row !== null)
   const hasCopy = filled(item.eyebrow) || filled(item.title) || meta.length > 0 || paragraphs.length > 0
 
@@ -82,8 +84,8 @@ function ProjectCard({ item }: { item: ProjectSet }) {
         <div className="pset-top">
           {hasCopy ? (
             <div className="pset-copy">
-              {filled(item.eyebrow) ? <p className="pset-eyebrow">{item.eyebrow}</p> : null}
-              {filled(item.title) ? <h3 className="pset-title">{item.title}</h3> : null}
+              {filled(item.eyebrow) ? <p className="pset-eyebrow">{t(item.eyebrow)}</p> : null}
+              {filled(item.title) ? <h3 className="pset-title">{t(item.title)}</h3> : null}
               {meta.length > 0 ? (
                 <p className="pset-meta">
                   {meta.map((row) => (
@@ -96,13 +98,13 @@ function ProjectCard({ item }: { item: ProjectSet }) {
               {paragraphs.length > 0 ? (
                 <div className="pset-body">
                   {paragraphs.map((paragraph) => (
-                    <p key={paragraph}>{paragraph}</p>
+                    <p key={paragraph}>{t(paragraph)}</p>
                   ))}
                 </div>
               ) : null}
             </div>
           ) : null}
-          <ProjectSlides item={item} />
+          <ProjectSlides item={item} previousLabel={t('이전 사진')} nextLabel={t('다음 사진')} />
         </div>
       ) : null}
 
@@ -116,9 +118,9 @@ function ProjectCard({ item }: { item: ProjectSet }) {
                 </span>
               ) : null}
               <div className={`pset-step${markLast && stepIndex === steps.length - 1 ? ' is-emphasis' : ''}`}>
-                {filled(step.kicker) ? <i>{step.kicker}</i> : null}
-                {filled(step.title) ? <b>{step.title}</b> : null}
-                {filled(step.detail) ? <span>{step.detail}</span> : null}
+                {filled(step.kicker) ? <i>{t(step.kicker)}</i> : null}
+                {filled(step.title) ? <b>{t(step.title)}</b> : null}
+                {filled(step.detail) ? <span>{t(step.detail)}</span> : null}
               </div>
             </div>
           ))}
@@ -132,21 +134,21 @@ function ProjectCard({ item }: { item: ProjectSet }) {
               {filled(fact.value) ? (
                 <span className="pset-fact-value">
                   {fact.value}
-                  {filled(fact.unit) ? <small>{fact.unit}</small> : null}
+                  {filled(fact.unit) ? <small>{t(fact.unit)}</small> : null}
                 </span>
               ) : null}
-              {filled(fact.label) ? <span className="pset-fact-label">{fact.label}</span> : null}
+              {filled(fact.label) ? <span className="pset-fact-label">{t(fact.label)}</span> : null}
             </div>
           ))}
         </div>
       ) : null}
 
-      {filled(item.note) ? <p className="pset-note">{item.note}</p> : null}
+      {filled(item.note) ? <p className="pset-note">{t(item.note)}</p> : null}
 
       {photos.length > 0 ? (
         <div className={`pset-photos pset-photos--${Math.min(photos.length, 3)}`}>
           {photos.slice(0, 3).map((photo) => (
-            <img key={photo.src} src={photo.src} alt={photo.alt} />
+            <img key={photo.src} src={photo.src} alt={t(photo.alt)} />
           ))}
         </div>
       ) : null}
@@ -167,6 +169,8 @@ export function ProjectSetList({
   /** 해외 진행사업의 분야 버튼. 교육·해외봉사단 페이지는 넘기지 않고 걸러진 목록만 넣는다. */
   fields?: readonly ProjectField[]
 }) {
+  const { locale } = useLocale()
+  const t = (value: string) => (locale === 'en' ? draftEnOr(value) : value)
   const shown = useMemo(() => items.filter(projectHasVisibleContent), [items])
   const years = useMemo(
     () =>
@@ -213,25 +217,25 @@ export function ProjectSetList({
     <section className="pset-section">
       <div className="pset-head">
         <div>
-          {filled(eyebrow) ? <p className="pset-eyebrow">{eyebrow}</p> : null}
-          <h2 className="pset-heading">진행사업</h2>
+          {filled(eyebrow) ? <p className="pset-eyebrow">{t(eyebrow)}</p> : null}
+          <h2 className="pset-heading">{t('진행사업')}</h2>
         </div>
         <div className="pset-filters">
           {years.length > 0 || hasUnknownYear ? (
-            <div className={`pset-years${canPageYears ? ' pset-years--paged' : ''}`} role="group" aria-label="연도">
+            <div className={`pset-years${canPageYears ? ' pset-years--paged' : ''}`} role="group" aria-label={t('연도')}>
               <button
                 type="button"
                 className={`pset-year${year === 'all' ? ' is-on' : ''}`}
                 aria-pressed={year === 'all'}
                 onClick={() => setYear('all')}
               >
-                전체
+                {t('전체')}
               </button>
               {canPageYears ? (
                 <button
                   type="button"
                   className="pset-year pset-year-nav"
-                  aria-label="더 최근 연도 보기"
+                  aria-label={locale === 'en' ? 'Show more recent years' : '더 최근 연도 보기'}
                   disabled={yearStart <= 0}
                   onClick={() => shiftYearWindow(-1)}
                 >
@@ -253,7 +257,7 @@ export function ProjectSetList({
                 <button
                   type="button"
                   className="pset-year pset-year-nav"
-                  aria-label="더 오래된 연도 보기"
+                  aria-label={locale === 'en' ? 'Show older years' : '더 오래된 연도 보기'}
                   disabled={yearStart >= maxYearWindowStart}
                   onClick={() => shiftYearWindow(1)}
                 >
@@ -267,20 +271,20 @@ export function ProjectSetList({
                   aria-pressed={year === 'unknown'}
                   onClick={() => setYear('unknown')}
                 >
-                  연도 미정
+                  {t('연도 미정')}
                 </button>
               ) : null}
             </div>
           ) : null}
           {fields && fields.length > 0 ? (
-            <div className="pset-years" role="group" aria-label="분야">
+            <div className="pset-years" role="group" aria-label={locale === 'en' ? 'Field' : '분야'}>
               <button
                 type="button"
                 className={`pset-year${field === 'all' ? ' is-on' : ''}`}
                 aria-pressed={field === 'all'}
                 onClick={() => setField('all')}
               >
-                전체
+                {t('전체')}
               </button>
               {PROJECT_FIELDS.filter((value) => fields.includes(value)).map((value) => (
                 <button
@@ -290,7 +294,7 @@ export function ProjectSetList({
                   aria-pressed={field === value}
                   onClick={() => setField(value)}
                 >
-                  {value}
+                  {t(value)}
                 </button>
               ))}
             </div>
@@ -300,9 +304,9 @@ export function ProjectSetList({
 
       {grouped.map(([groupYear, group]) => (
         <div key={groupYear ?? 'unknown'}>
-          <h3 className="pset-year-heading">{groupYear == null ? '[연도 확인 필요]' : `${groupYear}년`}</h3>
+          <h3 className="pset-year-heading">{groupYear == null ? t('[연도 확인 필요]') : locale === 'en' ? String(groupYear) : `${groupYear}년`}</h3>
           {group.map((item) => (
-            <ProjectCard key={item.id} item={item} />
+            <ProjectCard key={item.id} item={item} t={t} />
           ))}
         </div>
       ))}

@@ -14,6 +14,12 @@ export function HistoryPage() {
   const staticPage = getStaticPage(PATH.aboutHistory, locale)
   const title = staticPage?.title ?? messages.nav.links.history
   const [html, setHtml] = useState(staticPage?.content ?? '')
+  useEffect(() => {
+    document.title = messages.pages.documentTitle(title)
+    return () => {
+      document.title = messages.pages.defaultTitle
+    }
+  }, [messages.pages, title])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {

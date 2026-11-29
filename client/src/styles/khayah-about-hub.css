@@ -513,6 +513,16 @@
   line-height: 1.3;
 }
 
+html[lang='en'] .kaya-values__node span {
+  font-size: 13px;
+  max-width: 104px;
+}
+
+html[lang='en'] .kaya-ci__bit span {
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+}
+
 .kaya-values__desc {
   position: absolute;
   margin: 0;

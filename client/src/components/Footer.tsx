@@ -1,6 +1,7 @@
 import { Fragment, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { FOOTER_LOGO_DARK, FOOTER_LOGO_FALLBACK, FOOTER_TOP_LINKS } from '../constants'
+import { draftEnOr } from '../i18n/draftEn'
 import { useLocale } from '../i18n/LocaleContext'
 import type { FooterTopLinkKey } from '../i18n/messages/ko'
 import { cleanEmail, parsePhoneFax } from '../features/site/orgContact'
@@ -151,8 +152,8 @@ export function Footer() {
   const fallback = parseFallbackContact(footer.contactText)
   const { phone, fax } = koOrg ? parsePhoneFax(koOrg.phoneFax) : { phone: fallback.phone, fax: fallback.fax }
   const contact = {
-    name: (locale === 'en' ? koOrg?.nameEn : koOrg?.nameKo) || koOrg?.nameKo || fallback.name,
-    address: (locale === 'en' ? koOrg?.addressEn : koOrg?.addressKo) || koOrg?.addressKo || fallback.address,
+    name: (locale === 'en' ? koOrg?.nameEn || draftEnOr(koOrg?.nameKo || '') : koOrg?.nameKo) || fallback.name,
+    address: (locale === 'en' ? koOrg?.addressEn || draftEnOr(koOrg?.addressKo || '') : koOrg?.addressKo) || fallback.address,
     phone,
     fax,
     email: koOrg ? cleanEmail(koOrg.email) : fallback.email,
@@ -173,7 +174,7 @@ export function Footer() {
                 ? koLinks.map((row, i) => {
                     const href = normalizeHref(row.href)
                     const external = isExternalHref(href)
-                    const label = locale === 'en' ? row.labelEn || row.labelKo : row.labelKo
+                    const label = locale === 'en' ? row.labelEn || draftEnOr(row.labelKo) : row.labelKo
                     return (
                       <Fragment key={row.id}>
                         {i > 0 && (

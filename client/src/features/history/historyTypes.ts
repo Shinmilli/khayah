@@ -33,7 +33,7 @@ export const DEFAULT_HISTORY: HistoryDocument = {
       years: [],
     },
     en: {
-      lead: 'Khayah will continue walking alongside marginalized neighbors.',
+      lead: 'KHAYAH will continue to stand alongside underserved communities.',
       years: [],
     },
   },

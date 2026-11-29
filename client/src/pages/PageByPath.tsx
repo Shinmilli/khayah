@@ -344,15 +344,15 @@ function PageByPathInner({ kindHint }: { kindHint: string }) {
  pathKey === PATH.aboutGreeting
                 ? 'MESSAGE'
                 :  pathKey === PATH.businessDomestic
-                  ? 'DOMESTIC PROGRAMS'
+                  ? 'PROGRAMS IN KOREA'
                   :  pathKey === PATH.businessDomesticEducation
-                    ? 'DOMESTIC EDUCATION'
+                    ? 'EDUCATION IN KOREA'
                     :  pathKey === PATH.businessOverseas
-                      ? 'OVERSEAS PROGRAMS'
+                      ? 'GLOBAL PROGRAMS'
                       :  pathKey === PATH.businessOverseasEducation
-                        ? 'OVERSEAS EDUCATION'
+                        ? 'GLOBAL EDUCATION'
                         :  pathKey === PATH.businessOverseasVolunteer
-                          ? 'OVERSEAS VOLUNTEERS'
+                          ? 'GLOBAL VOLUNTEERS'
                           :  pathKey === PATH.businessAdvocacy
                             ? 'RESEARCH'
                             :  pathKey === PATH.businessSocial
