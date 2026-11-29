@@ -4,6 +4,7 @@ import { useImpactPage } from '../features/impact/useImpactPage'
 import { StoryChangeSteps } from '../features/impact/StoryChangeSteps'
 import { storyChangeSteps } from '../features/impact/storyHelpers'
 import type { ImpactStory } from '../features/impact/impactPageTypes'
+import { draftEnOr } from '../i18n/draftEn'
 import { useLocale } from '../i18n/LocaleContext'
 import '../styles/impact-page.css'
 
@@ -84,7 +85,8 @@ function parseMetricParts(value: string): { left?: string; right?: string; singl
 
 export function ImpactPage() {
   const doc = useImpactPage()
-  const { localize } = useLocale()
+  const { localize, locale } = useLocale()
+  const say = (value: string) => (locale === 'en' ? draftEnOr(value) : value)
   const [tableYear, setTableYear] = useState('누적')
   const [field, setField] = useState('전체')
 
@@ -154,25 +156,25 @@ export function ImpactPage() {
     <div className="impact-page">
       <header className="impact-hero">
         <div className="impact-wrap">
-          <p className="impact-crumb">사업 › 한눈에 보는 카야</p>
+          <p className="impact-crumb">{say('사업 › 한눈에 보는 카야')}</p>
           <p className="impact-hero__kicker">{doc.kicker || 'OUR IMPACT'}</p>
-          <h1>{doc.headline}</h1>
-          <p className="impact-hero__lead">{doc.message}</p>
+          <h1>{say(doc.headline)}</h1>
+          <p className="impact-hero__lead">{say(doc.message)}</p>
           <div className="impact-steps">
             <article>
               <p>01 · REACH</p>
-              <strong>도달과 참여</strong>
-              <span>얼마나 많은 사람과 함께했는가</span>
+              <strong>{say('도달과 참여')}</strong>
+              <span>{say('얼마나 많은 사람과 함께했는가')}</span>
             </article>
             <article>
               <p>02 · RESULTS</p>
-              <strong>역량과 행동 변화</strong>
-              <span>무엇이 달라졌는가</span>
+              <strong>{say('역량과 행동 변화')}</strong>
+              <span>{say('무엇이 달라졌는가')}</span>
             </article>
             <article>
               <p>03 · CHANGE</p>
-              <strong>지속되는 변화</strong>
-              <span>변화가 어떻게 이어지는가</span>
+              <strong>{say('지속되는 변화')}</strong>
+              <span>{say('변화가 어떻게 이어지는가')}</span>
             </article>
           </div>
         </div>
@@ -185,9 +187,9 @@ export function ImpactPage() {
             <section key={section.id} className="impact-block">
               <div className="impact-wrap">
                 <p className="impact-kicker">01 · STORIES OF CHANGE</p>
-                <h2>변화의 이야기</h2>
-                <p className="impact-lead">숫자 이면의 변화를 한 사람, 한 지역의 이야기로 전합니다.</p>
-                <p className="impact-note">임팩트 관리 › 스토리 관리의 &apos;변화의 이야기&apos; 대표 글이 여기에 보입니다.</p>
+                <h2>{say('변화의 이야기')}</h2>
+                <p className="impact-lead">{say('숫자 이면의 변화를 한 사람, 한 지역의 이야기로 전합니다.')}</p>
+                <p className="impact-note">{say("임팩트 관리 › 스토리 관리의 '변화의 이야기' 대표 글이 여기에 보입니다.")}</p>
                 <article className="impact-story">
                   <div className="impact-story__photo">
                     {lead?.expertPhoto ? <img src={lead.expertPhoto} alt="" /> : null}
@@ -224,7 +226,7 @@ export function ImpactPage() {
                   </div>
                 </article>
                 <Link className="impact-more" to={localize('/news/stories?cat=change')}>
-                  스토리에서 변화의 이야기 더 보기 →
+                  {say('스토리에서 변화의 이야기 더 보기')} →
                 </Link>
               </div>
             </section>
@@ -236,33 +238,33 @@ export function ImpactPage() {
             <section key={section.id} className="impact-block impact-block--sand">
               <div className="impact-wrap">
                 <p className="impact-kicker">02 · EDUCATION OUTCOMES</p>
-                <h2>교육의 변화</h2>
-                <p className="impact-lead">카야 교육의 세 가지 축에서 참여자의 변화를 사전·사후 평가로 확인합니다.</p>
+                <h2>{say('교육의 변화')}</h2>
+                <p className="impact-lead">{say('카야 교육의 세 가지 축에서 참여자의 변화를 사전·사후 평가로 확인합니다.')}</p>
                 <div className="impact-cards">
                   {AXES.map((axis) => {
                     const row = (doc.evals ?? []).find((item) => axis.aliases.includes(item.axis) && (item.value || item.itemName))
                     const parts = parseMetricParts(row?.value ?? '')
                     return (
                       <article key={axis.axis} className="impact-card">
-                        <p className="impact-card__kicker">{axis.kicker}</p>
-                        <h3>{axis.axis}</h3>
-                        <p>{axis.body}</p>
-                        <p className="impact-card__metric-label">{row?.itemName || axis.metric}</p>
+                        <p className="impact-card__kicker">{say(axis.kicker)}</p>
+                        <h3>{say(axis.axis)}</h3>
+                        <p>{say(axis.body)}</p>
+                        <p className="impact-card__metric-label">{say(row?.itemName || axis.metric)}</p>
                         {axis.layout === 'prepost' ? (
                           <div className="impact-metrics">
                             <div className="impact-metric">
-                              <span>사전</span>
+                              <span>{say('사전')}</span>
                               <b>{parts.left || '[00]%'}</b>
                             </div>
                             <div className="impact-metric">
-                              <span>사후</span>
+                              <span>{say('사후')}</span>
                               <b>{parts.right || '[00]%'}</b>
                             </div>
                           </div>
                         ) : (
                           <div className="impact-metrics">
                             <div className="impact-metric impact-metric--wide">
-                              <span>{axis.layout === 'improve' ? '향상 비율' : '사전 → 사후 향상'}</span>
+                              <span>{say(axis.layout === 'improve' ? '향상 비율' : '사전 → 사후 향상')}</span>
                               <b>
                                 {parts.single ||
                                   (axis.layout === 'improve' ? '[00]%' : '+[00]%p')}
@@ -270,14 +272,14 @@ export function ImpactPage() {
                             </div>
                           </div>
                         )}
-                        <p className="impact-card__foot">{row?.program || axis.programs}</p>
-                        {row?.meta ? <p className="impact-card__meta">{row.meta}</p> : null}
+                        <p className="impact-card__foot">{say(row?.program || axis.programs)}</p>
+                        {row?.meta ? <p className="impact-card__meta">{say(row.meta)}</p> : null}
                       </article>
                     )
                   })}
                 </div>
                 <p className="impact-note">
-                  평가 대상, 조사 시점, 응답률, 측정 도구를 함께 표시합니다. 평가 도구가 다른 사업의 결과는 하나로 합치지 않습니다.
+                  {say('평가 대상, 조사 시점, 응답률, 측정 도구를 함께 표시합니다. 평가 도구가 다른 사업의 결과는 하나로 합치지 않습니다.')}
                 </p>
               </div>
             </section>
@@ -289,24 +291,26 @@ export function ImpactPage() {
             <section key={section.id} className="impact-block">
               <div className="impact-wrap">
                 <p className="impact-kicker">03 · EXPERT REVIEW</p>
-                <h2>전문가 평가</h2>
-                <p className="impact-lead">사업을 함께 살펴본 전문가의 시선으로 변화를 확인합니다.</p>
-                <p className="impact-note">임팩트 관리 › 스토리 관리의 &apos;전문가 이야기&apos; 대표 글이 여기에 보입니다.</p>
+                <h2>{say('전문가 평가')}</h2>
+                <p className="impact-lead">{say('사업을 함께 살펴본 전문가의 시선으로 변화를 확인합니다.')}</p>
+                <p className="impact-note">{say("임팩트 관리 › 스토리 관리의 '전문가 이야기' 대표 글이 여기에 보입니다.")}</p>
                 <div className="impact-cards">
                   {expertSlots.map((story, index) => {
                     const inner = (
                       <>
-                        <span className="impact-pill">{story?.project?.trim() || '[사업명]'}</span>
+                        <span className="impact-pill">{say(story?.project?.trim() || '[사업명]')}</span>
                         <p className="impact-quote">“</p>
-                        <p className="impact-quote-text">{story?.expertLine?.trim() || story?.title || '[전문가 평가 한두 문장]'}</p>
+                        <p className="impact-quote-text">{say(story?.expertLine?.trim() || story?.title || '[전문가 평가 한두 문장]')}</p>
                         <div className="impact-person">
                           {story?.expertPhoto ? <img src={story.expertPhoto} alt="" /> : <i />}
                           <div>
-                            <b>{story?.expertName?.trim() || '[이름]'}</b>
+                            <b>{say(story?.expertName?.trim() || '[이름]')}</b>
                             <span>
-                              {story
-                                ? [story.expertOrg, story.expertField].filter(Boolean).join(' · ') || '[소속 · 전문 분야]'
-                                : '[소속 · 전문 분야]'}
+                              {say(
+                                story
+                                  ? [story.expertOrg, story.expertField].filter(Boolean).join(' · ') || '[소속 · 전문 분야]'
+                                  : '[소속 · 전문 분야]',
+                              )}
                             </span>
                           </div>
                         </div>
@@ -324,7 +328,7 @@ export function ImpactPage() {
                   })}
                 </div>
                 <Link className="impact-more" to={localize('/news/stories?cat=expert')}>
-                  스토리에서 전문가 이야기 더 보기 →
+                  {say('스토리에서 전문가 이야기 더 보기')} →
                 </Link>
               </div>
             </section>
@@ -336,7 +340,7 @@ export function ImpactPage() {
             <section key={section.id} className="impact-block impact-block--sand">
               <div className="impact-wrap">
                 <p className="impact-kicker">04 · IMPACT OVERVIEW</p>
-                <h2>한눈에 보기</h2>
+                <h2>{say('한눈에 보기')}</h2>
                 <p className="impact-lead">{doc.overviewNote || '2016년 설립 이후 지금까지 카야와 함께한 사람과 기관입니다.'}</p>
                 <div className="impact-filters">
                   <div role="group" aria-label="연도 선택">
@@ -377,7 +381,7 @@ export function ImpactPage() {
 
                 <div className="impact-chart">
                   <div className="impact-chart__head">
-                    <h3>연도별 참여 아동·청소년·청년 추이</h3>
+                    <h3>{say('연도별 참여 아동·청소년·청년 추이')}</h3>
                     <p>
                       선택: {activeYearName} · {field}
                     </p>
@@ -409,12 +413,12 @@ export function ImpactPage() {
                         <table className="impact-table">
                           <thead>
                             <tr>
-                              <th>사업</th>
-                              <th className="impact-table__num">실인원</th>
-                              <th className="impact-table__num">연인원</th>
-                              <th className="impact-table__num">아동·청소년</th>
-                              <th className="impact-table__num">청년</th>
-                              <th className="impact-table__num">교사</th>
+                              <th>{say('사업')}</th>
+                              <th className="impact-table__num">{say('실인원')}</th>
+                              <th className="impact-table__num">{say('연인원')}</th>
+                              <th className="impact-table__num">{say('아동·청소년')}</th>
+                              <th className="impact-table__num">{say('청년')}</th>
+                              <th className="impact-table__num">{say('교사')}</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -446,8 +450,8 @@ export function ImpactPage() {
             <section key={section.id} className="impact-block">
               <div className="impact-wrap">
                 <p className="impact-kicker">05 · OUR OFFICES</p>
-                <h2>본부와 지부</h2>
-                <p className="impact-lead">한국 본부와 미얀마·키르기스스탄 지부가 각 지역에 맞는 사업을 운영합니다.</p>
+                <h2>{say('본부와 지부')}</h2>
+                <p className="impact-lead">{say('한국 본부와 미얀마·키르기스스탄 지부가 각 지역에 맞는 사업을 운영합니다.')}</p>
                 <div className="impact-cards impact-cards--offices">
                   {doc.offices.map((office) => (
                     <article key={office.name} className="impact-office">
@@ -463,15 +467,15 @@ export function ImpactPage() {
                         {filled(office.body) ? <p>{office.body}</p> : null}
                         <div className="impact-office__stats">
                           <div>
-                            <p>참여 아동·청소년·청년</p>
+                            <p>{say('참여 아동·청소년·청년')}</p>
                             <b>{displayValue(office.people)} 명</b>
                           </div>
                           <div>
-                            <p>협력기관</p>
+                            <p>{say('협력기관')}</p>
                             <b>{displayValue(office.partners)} 곳</b>
                           </div>
                         </div>
-                        {filled(office.programs) ? <p>주요 사업: {office.programs}</p> : null}
+                        {filled(office.programs) ? <p>{say('주요 사업')}: {say(office.programs)}</p> : null}
                       </div>
                     </article>
                   ))}
@@ -487,15 +491,15 @@ export function ImpactPage() {
           <section key={section.id} className="impact-block impact-block--sand">
             <div className="impact-wrap">
               <p className="impact-kicker">06 · PROGRAMS</p>
-              <h2>사업별로 자세히 보기</h2>
-              <p className="impact-lead">각 사업의 진행 내용과 성과는 진행사업 페이지에서 볼 수 있습니다.</p>
+              <h2>{say('사업별로 자세히 보기')}</h2>
+              <p className="impact-lead">{say('각 사업의 진행 내용과 성과는 진행사업 페이지에서 볼 수 있습니다.')}</p>
               <div className="impact-programs">
                 {PROGRAMS.map((item) => (
                   <Link key={item.to} className="impact-program" to={localize(item.to)}>
                     <p className="impact-program__kicker">{item.kicker}</p>
-                    <h3>{item.title}</h3>
-                    <p>{item.body}</p>
-                    <p className="impact-program__go">자세히 보기 →</p>
+                    <h3>{say(item.title)}</h3>
+                    <p>{say(item.body)}</p>
+                    <p className="impact-program__go">{say('자세히 보기')} →</p>
                   </Link>
                 ))}
               </div>

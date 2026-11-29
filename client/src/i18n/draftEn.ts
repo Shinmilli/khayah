@@ -1,3 +1,4 @@
+import { BUSINESS_EN } from './businessEn'
 import { DRAFT_PAIRS } from './draftPairs'
 
 /** 시안 영문. 검토용 자리표시는 표에 넣지 않았다. */
@@ -129,6 +130,7 @@ for (const [key, value] of DRAFT_PAIRS) {
   if (!bySquash.has(key)) bySquash.set(key, value)
 }
 for (const [key, value] of Object.entries(EXTRA)) bySquash.set(key, value)
+for (const [key, value] of Object.entries(BUSINESS_EN)) bySquash.set(squash(key), value)
 
 const buckets = new Map<number, Array<[string, string]>>()
 for (const entry of bySquash) {
@@ -249,6 +251,9 @@ export function draftEnOr(text: string): string {
 }
 
 /** 이 태그가 들어 있으면 부모의 글자만 통째로 바꾸지 않는다. 줄바꿈·인용·사진 틀을 유지하기 위해서다. */
+const INLINE = new Set(['SPAN', 'B', 'STRONG', 'EM', 'I', 'A', 'SMALL', 'MARK'])
+const TEXT_BLOCK = new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'LI', 'FIGCAPTION', 'DT', 'DD', 'BLOCKQUOTE'])
+
 const STRUCTURAL = new Set([
   'DIV', 'SECTION', 'ARTICLE', 'UL', 'OL', 'LI', 'TABLE', 'NAV', 'HEADER', 'FOOTER', 'FORM', 'FIGURE',
   'P', 'BLOCKQUOTE', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'FIGCAPTION', 'IMG', 'SVG', 'PICTURE', 'VIDEO', 'IFRAME', 'BUTTON',
@@ -366,9 +371,14 @@ export function applyDraftEnglish(root: ParentNode): void {
   const visit = (el: HTMLElement) => {
     if (el.closest('[data-en-lock]')) return
     const elementChildren = [...el.children].filter((child) => child.tagName !== 'BR')
+    const inlineOnly =
+      TEXT_BLOCK.has(el.tagName) &&
+      elementChildren.length > 0 &&
+      elementChildren.every((child) => INLINE.has(child.tagName.toUpperCase()))
     const blocked =
-      elementChildren.length > 1 ||
-      elementChildren.some((child) => STRUCTURAL.has(child.tagName.toUpperCase()))
+      !inlineOnly &&
+      (elementChildren.length > 1 ||
+        elementChildren.some((child) => STRUCTURAL.has(child.tagName.toUpperCase())))
     const text = readableText(el)
     if (!blocked && /[가-힣]/.test(text)) {
       const direct = draftEn(text)

@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import { fetchPageBySlug, fetchPostBySlug } from '../services/api'
 import { PostDetail, crumbsForKind, crumbsForPost, heroTitleForKind } from '../components/PostDetail'
 import { getDesignPage, normalizePathKey, pathToSlug } from '../constants/pagesContent'
+import { draftEnOr } from '../i18n/draftEn'
 import { useLocale } from '../i18n/LocaleContext'
 import { useKayaPages } from '../features/kaya/useKayaPages'
 import type { Page } from '../types/page'
@@ -166,9 +167,9 @@ function PageByPathInner({ kindHint }: { kindHint: string }) {
     ? null
     : (staticPage?.title ?? apiPage?.title ?? (post && 'title' in post ? post.title : null) ?? null)
   useEffect(() => {
-    if (title) document.title = messages.pages.documentTitle(title)
+    if (title) document.title = messages.pages.documentTitle(locale === 'en' ? draftEnOr(title) : title)
     return () => { document.title = messages.pages.defaultTitle }
-  }, [title, messages.pages])
+  }, [title, messages.pages, locale])
 
   useEffect(() => {
     if (!hashId) return
@@ -296,13 +297,15 @@ function PageByPathInner({ kindHint }: { kindHint: string }) {
       <div className="page-content-wrapper">
         {koreanSupportPage || (pathKey === PATH.aboutGreeting && kaya?.fields['greet.heroOn'] === '0') ? null : (
           <PageHero
-            title={
- pathKey === PATH.businessSocialAcademy && biz?.fields['aca.heroTitle']?.trim()
-                ? biz.fields['aca.heroTitle'].trim()
-                :  pathKey === PATH.businessSocialComfort && biz?.fields['cnc.heroTitle']?.trim()
-                  ? biz.fields['cnc.heroTitle'].trim()
-                  : staticPage.title
-            }
+            title={(() => {
+              const heroTitle =
+                pathKey === PATH.businessSocialAcademy && biz?.fields['aca.heroTitle']?.trim()
+                  ? biz.fields['aca.heroTitle'].trim()
+                  : pathKey === PATH.businessSocialComfort && biz?.fields['cnc.heroTitle']?.trim()
+                    ? biz.fields['cnc.heroTitle'].trim()
+                    : staticPage.title
+              return locale === 'en' ? draftEnOr(heroTitle) : heroTitle
+            })()}
             backgroundImageUrl={
  pathKey === PATH.businessSocialAcademy && biz?.fields['aca.banner']?.trim()
                 ? biz.fields['aca.banner'].trim()
