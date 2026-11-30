@@ -34,7 +34,7 @@ export function AdminLocaleEmptyNote({ locale }: { locale: AdminEditLocale }) {
   if (locale !== 'en') return null
   return (
     <p className="admin-panel__foot" role="status">
-      영문 내용은 비워 둘 수 있습니다. 입력한 영문만 영어 화면에 쓰입니다.
+      영문 탭은 공개 영어 화면과 같은 문장을 보여 줍니다. 여기서 고치면 영어만 저장되고, 국문 원문은 그대로입니다.
     </p>
   )
 }

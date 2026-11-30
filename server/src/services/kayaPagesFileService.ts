@@ -251,7 +251,10 @@ function normalize(body: unknown): KayaPagesDocument {
   const incoming = isPlainObject(body.fields) ? body.fields : {}
   const fields: Record<string, string> = {}
   for (const key of Object.keys(DEFAULT_FIELDS)) {
-    fields[key] = text(incoming[key], DEFAULT_FIELDS[key], LONG_FIELDS.has(key) ? 20000 : 4000)
+    const max = LONG_FIELDS.has(key) ? 20000 : 4000
+    fields[key] = text(incoming[key], DEFAULT_FIELDS[key], max)
+    const enKey = `${key}.en`
+    if (Object.prototype.hasOwnProperty.call(incoming, enKey)) fields[enKey] = text(incoming[enKey], '', max)
   }
   const rows = Array.isArray(body.members) ? body.members : base.members
   const members = rows.slice(0, 80).map((row, i) => {

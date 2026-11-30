@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { AdminMediaUpload } from '../components/AdminMediaUpload'
 import { AdminRichTextEditor } from '../components/AdminRichTextEditor'
 import type { AdminRichTextEditorHandle } from '../components/AdminRichTextEditor'
+import { adminLocaleValue } from '../adminLocaleCopy'
 import { AdminLocaleEmptyNote, AdminLocaleTabs, type AdminEditLocale } from '../components/AdminLocaleTabs'
 import { AdminSaveActions, draftStatus, takeUnpublished } from '../AdminSaveActions'
 import { adminFetchImpactPage, adminPutImpactPage, type SaveMode } from '../../../services/api'
@@ -445,6 +446,8 @@ export function AdminImpactPage() {
     )
   }
 
+  const show = (value: string) => adminLocaleValue(editLocale, value)
+  const lock = editLocale === 'en'
   return (
     <div className="admin-page">
       <div className="admin-page__head">
@@ -517,11 +520,11 @@ export function AdminImpactPage() {
         <div className="admin-form-grid">
           <label className="admin-field">
             <span className="admin-field__label">페이지 제목</span>
-            <input className="admin-input" value={doc.headline} onChange={(e) => setDoc({ ...doc, headline: e.target.value })} />
+            <input className="admin-input" value={show(doc.headline)} readOnly={lock} onChange={(e) => { if (!lock) setDoc({ ...doc, headline: e.target.value }) }} />
           </label>
           <label className="admin-field">
             <span className="admin-field__label">핵심 메시지 · 3단계 설명</span>
-            <input className="admin-input" value={doc.message} onChange={(e) => setDoc({ ...doc, message: e.target.value })} />
+            <input className="admin-input" value={show(doc.message)} readOnly={lock} onChange={(e) => { if (!lock) setDoc({ ...doc, message: e.target.value }) }} />
           </label>
         </div>
         <table className="admin-sheet">
@@ -598,10 +601,10 @@ export function AdminImpactPage() {
             <tbody>
               {doc.homeNumbers.map((row, index) => (
                 <tr key={`${row.label}-${index}`}>
-                  <td><input className="admin-input" aria-label="이름" value={row.label} onChange={(e) => setDoc({ ...doc, homeNumbers: doc.homeNumbers.map((item, itemIndex) => itemIndex === index ? { ...item, label: e.target.value } : item) })} /></td>
+                  <td><input className="admin-input" aria-label="이름" value={show(row.label)} readOnly={lock} onChange={(e) => { if (!lock) setDoc({ ...doc, homeNumbers: doc.homeNumbers.map((item, itemIndex) => itemIndex === index ? { ...item, label: e.target.value } : item) }) }} /></td>
                   <td><input className="admin-input" aria-label="값" value={row.value} onChange={(e) => setDoc({ ...doc, homeNumbers: doc.homeNumbers.map((item, itemIndex) => itemIndex === index ? { ...item, value: e.target.value } : item) })} /></td>
-                  <td><input className="admin-input" aria-label="단위" value={row.unit} onChange={(e) => setDoc({ ...doc, homeNumbers: doc.homeNumbers.map((item, itemIndex) => itemIndex === index ? { ...item, unit: e.target.value } : item) })} /></td>
-                  <td><input className="admin-input" aria-label="설명" value={row.note} onChange={(e) => setDoc({ ...doc, homeNumbers: doc.homeNumbers.map((item, itemIndex) => itemIndex === index ? { ...item, note: e.target.value } : item) })} /></td>
+                  <td><input className="admin-input" aria-label="단위" value={show(row.unit)} readOnly={lock} onChange={(e) => { if (!lock) setDoc({ ...doc, homeNumbers: doc.homeNumbers.map((item, itemIndex) => itemIndex === index ? { ...item, unit: e.target.value } : item) }) }} /></td>
+                  <td><input className="admin-input" aria-label="설명" value={show(row.note)} readOnly={lock} onChange={(e) => { if (!lock) setDoc({ ...doc, homeNumbers: doc.homeNumbers.map((item, itemIndex) => itemIndex === index ? { ...item, note: e.target.value } : item) }) }} /></td>
                 </tr>
               ))}
             </tbody>

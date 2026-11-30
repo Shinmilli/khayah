@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { adminLocaleValue } from '../adminLocaleCopy'
+import type { AdminEditLocale } from '../components/AdminLocaleTabs'
 import { AdminMediaUpload } from '../components/AdminMediaUpload'
 import { BUSINESS_HUB_ICON_LABELS } from '../../business/businessHubCardIcons'
 import { BUSINESS_HUB_ICONS, type BusinessHub, type BusinessHubCard, type BusinessHubIcon } from '../../business/businessHubCardsTypes'
@@ -387,25 +389,28 @@ export function HubCards({
   hub,
   cards,
   onChange,
+  locale = 'ko',
 }: {
   hub: BusinessHub
   cards: BusinessHubCard[]
   onChange: (cards: BusinessHubCard[]) => void
+  locale?: AdminEditLocale
 }) {
   const rows = cards.filter((card) => card.hub === hub && card.enabled).sort((a, b) => a.order - b.order)
-  const patch = (id: string, next: Partial<BusinessHubCard> & { koTitle?: string; koDesc?: string }) => {
-    const { koTitle, koDesc, ...rest } = next
+  const patch = (id: string, next: Partial<BusinessHubCard> & { copyTitle?: string; copyDesc?: string }) => {
+    const { copyTitle, copyDesc, ...rest } = next
     onChange(cards.map((card) => {
       if (card.id !== id) return card
+      const slot = locale === 'en' ? 'en' : 'ko'
       return {
         ...card,
         ...rest,
         locales: {
           ...card.locales,
-          ko: {
-            ...card.locales.ko,
-            title: koTitle ?? card.locales.ko.title,
-            description: koDesc ?? card.locales.ko.description,
+          [slot]: {
+            ...card.locales[slot],
+            title: copyTitle ?? card.locales[slot].title,
+            description: copyDesc ?? card.locales[slot].description,
           },
         },
       }
@@ -427,7 +432,7 @@ export function HubCards({
             </label>
             <label className="admin-field">
               <span className="admin-field__label">제목</span>
-              <input className="admin-input" value={card.locales.ko.title} onChange={(e) => patch(card.id, { koTitle: e.target.value })} />
+              <input className="admin-input" value={adminLocaleValue(locale, card.locales.ko.title, card.locales.en.title)} onChange={(e) => patch(card.id, { copyTitle: e.target.value })} />
             </label>
             <label className="admin-field">
               <span className="admin-field__label">연결 페이지</span>
@@ -435,7 +440,7 @@ export function HubCards({
             </label>
             <label className="admin-field admin-field--full">
               <span className="admin-field__label">설명</span>
-              <textarea className="admin-input" rows={2} value={card.locales.ko.description} onChange={(e) => patch(card.id, { koDesc: e.target.value })} />
+              <textarea className="admin-input" rows={2} value={adminLocaleValue(locale, card.locales.ko.description, card.locales.en.description)} onChange={(e) => patch(card.id, { copyDesc: e.target.value })} />
             </label>
           </div>
           <button type="button" className="biz-x" aria-label="삭제" onClick={() => onChange(cards.map((item) => (item.id === card.id ? { ...item, enabled: false } : item)))}>×</button>

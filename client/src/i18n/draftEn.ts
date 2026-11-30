@@ -22,6 +22,7 @@ const EXTRA: Record<string, string> = {
     'If you are giving from outside Korea, contact us by email or phone and we will share international transfer instructions.',
   진행사업: 'Active Programs',
   전체: 'All',
+  해외: 'Overseas',
   연도: 'Year',
   교육: 'Education',
   해외봉사단: 'Global Volunteers',

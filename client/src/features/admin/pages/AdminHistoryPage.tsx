@@ -8,6 +8,7 @@ import {
   type HistoryYear,
 } from '../../history/historyTypes'
 import { adminFetchHistory, adminPutHistory } from '../../../services/api'
+import { adminLocaleValue } from '../adminLocaleCopy'
 
 function newId(prefix: string): string {
   return `${prefix}-${typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now())}`
@@ -22,8 +23,8 @@ function sortYearsDesc(years: HistoryYear[]): HistoryYear[] {
 }
 
 const EDIT_LOCALES: { id: HistoryEditLocale; label: string }[] = [
-  { id: 'ko', label: '한국어' },
-  { id: 'en', label: 'English' },
+  { id: 'ko', label: '국문' },
+  { id: 'en', label: '영문' },
 ]
 
 export function AdminHistoryPage() {
@@ -240,7 +241,7 @@ export function AdminHistoryPage() {
             <span className="admin-field__label">인트로 문구</span>
             <input
               className="admin-input"
-              value={localeDoc.lead}
+              value={adminLocaleValue(editLocale, localeDoc.lead)}
               onChange={(e) => patchLocale({ lead: e.target.value })}
               placeholder={editLocale === 'ko' ? '연혁 상단 소개 문구' : 'Intro line above the timeline'}
             />
@@ -298,7 +299,7 @@ export function AdminHistoryPage() {
                       />
                       <input
                         className="admin-input admin-history-item__text"
-                        value={item.text}
+                        value={adminLocaleValue(editLocale, item.text)}
                         onChange={(e) => updateItem(yearIdx, itemIdx, { text: e.target.value })}
                         placeholder="내용"
                         aria-label="내용"

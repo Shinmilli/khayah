@@ -14,8 +14,8 @@ import { AdminSaveActions, draftStatus, takeUnpublished } from '../AdminSaveActi
 import { adminFetchFinancialReports, adminPutFinancialReports, type SaveMode } from '../../../services/api'
 
 const EDIT_LOCALES: { id: FinancialReportEditLocale; label: string }[] = [
-  { id: 'ko', label: '한국어' },
-  { id: 'en', label: 'English' },
+  { id: 'ko', label: '국문' },
+  { id: 'en', label: '영문' },
 ]
 
 function deepClone<T>(v: T): T {

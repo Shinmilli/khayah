@@ -31,8 +31,8 @@ function purgeRemovedPopupImages(previous: PopupConfig, next: PopupConfig) {
 type PopupEditLocale = 'ko' | 'en'
 
 const EDIT_LOCALES: { id: PopupEditLocale; label: string }[] = [
-  { id: 'ko', label: '한국어' },
-  { id: 'en', label: 'English' },
+  { id: 'ko', label: '국문' },
+  { id: 'en', label: '영문' },
 ]
 
 export function AdminPopupPage() {
@@ -267,7 +267,7 @@ export function AdminPopupPage() {
                   </div>
                 </div>
                 <label className="admin-field admin-field--full">
-                  <span className="admin-field__label">버튼 텍스트 ({editLocale === 'ko' ? '한국어' : 'English'})</span>
+                  <span className="admin-field__label">버튼 텍스트 ({editLocale === 'ko' ? '국문' : '영문'})</span>
                   <input
                     className="admin-input"
                     type="text"

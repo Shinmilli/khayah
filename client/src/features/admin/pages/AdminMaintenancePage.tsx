@@ -13,8 +13,8 @@ import {
 type EditLocale = 'ko' | 'en'
 
 const EDIT_LOCALES: { id: EditLocale; label: string }[] = [
-  { id: 'ko', label: '한국어' },
-  { id: 'en', label: 'English' },
+  { id: 'ko', label: '국문' },
+  { id: 'en', label: '영문' },
 ]
 
 function deepClone<T>(v: T): T {
@@ -194,10 +194,10 @@ export function AdminMaintenancePage() {
         </div>
         <div className="admin-maintenance__actions">
           <a className="admin-btn" href={previewPath('ko')} target="_blank" rel="noreferrer">
-            한국어 화면 열기
+            국문 화면 열기
           </a>
           <a className="admin-btn" href={previewPath('en')} target="_blank" rel="noreferrer">
-            English 화면 열기
+            영문 화면 열기
           </a>
         </div>
       </section>

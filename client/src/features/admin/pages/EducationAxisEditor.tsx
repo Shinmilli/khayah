@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { adminLocaleValue } from '../adminLocaleCopy'
+import type { AdminEditLocale } from '../components/AdminLocaleTabs'
 import { AdminMediaUpload } from '../components/AdminMediaUpload'
 import { BizHead, bizMark } from '../biz/BizChrome'
 import { DEFAULT_EDUCATION_AXES } from '../../projects/educationAxes'
@@ -20,11 +22,15 @@ export function EducationAxisEditor({
   header,
   onChange,
   start = 2,
+  locale = 'ko',
 }: {
   header: ProjectPageHeader
   onChange: (header: ProjectPageHeader) => void
   start?: number
+  locale?: AdminEditLocale
 }) {
+  const show = (value: string) => adminLocaleValue(locale, value)
+  const lock = locale === 'en'
   const axes = header.axes?.length ? header.axes : DEFAULT_EDUCATION_AXES
   const [open, setOpen] = useState<string | null>(null)
   const commit = (next: EducationAxis[]) => onChange({ ...header, axes: next })
@@ -48,8 +54,8 @@ export function EducationAxisEditor({
         return (
           <section key={`${axis.phrase}-${index}`} className="admin-panel">
             <BizHead
-              title={`${bizMark(start + index)} ${axis.title.replace(/\n/g, ' ') || '교육'}`}
-              note={axis.phrase || undefined}
+              title={`${bizMark(start + index)} ${show(axis.title).replace(/\n/g, ' ') || '교육'}`}
+              note={show(axis.phrase) || undefined}
               enabled={enabled}
               onUp={() => move(index, -1)}
               onDown={() => move(index, 1)}
@@ -78,15 +84,15 @@ export function EducationAxisEditor({
                 <div className="admin-form-grid">
                   <label className="admin-field">
                     <span className="admin-field__label">영문 라벨</span>
-                    <input className="admin-input" value={axis.phrase} onChange={(e) => patchAxis(index, { phrase: e.target.value })} />
+                    <input className="admin-input" value={show(axis.phrase)} readOnly={lock} onChange={(e) => { if (!lock) patchAxis(index, { phrase: e.target.value }) }} />
                   </label>
                   <label className="admin-field admin-field--full">
                     <span className="admin-field__label">제목 (줄바꿈 가능)</span>
-                    <textarea className="admin-input" rows={2} value={axis.title} onChange={(e) => patchAxis(index, { title: e.target.value })} />
+                    <textarea className="admin-input" rows={2} value={show(axis.title)} readOnly={lock} onChange={(e) => { if (!lock) patchAxis(index, { title: e.target.value }) }} />
                   </label>
                   <label className="admin-field admin-field--full">
                     <span className="admin-field__label">설명 (문장마다 줄바꿈)</span>
-                    <textarea className="admin-input" rows={2} value={axis.body} onChange={(e) => patchAxis(index, { body: e.target.value })} />
+                    <textarea className="admin-input" rows={2} value={show(axis.body)} readOnly={lock} onChange={(e) => { if (!lock) patchAxis(index, { body: e.target.value }) }} />
                   </label>
                 </div>
                 <p className="admin-field__label">내용 카드 (제목 · 부제 · 설명 · 태그)</p>
@@ -101,7 +107,7 @@ export function EducationAxisEditor({
                       <div key={key} className="biz-bar-block">
                         <div className="biz-bar-row">
                           <button type="button" className="biz-bar" onClick={() => setOpen(open === key ? null : key)}>
-                            {card.title || '제목 없음'}
+                            {show(card.title) || '제목 없음'}
                           </button>
                           <button type="button" className="biz-x biz-x--inline" aria-label="카드 삭제" onClick={removeCard}>
                             ×
@@ -112,19 +118,19 @@ export function EducationAxisEditor({
                             <div className="admin-form-grid">
                               <label className="admin-field">
                                 <span className="admin-field__label">제목</span>
-                                <input className="admin-input" value={card.title} onChange={(e) => patchAxis(index, { cards: axis.cards.map((item, itemIndex) => (itemIndex === cardIndex ? { ...item, title: e.target.value } : item)) })} />
+                                <input className="admin-input" value={show(card.title)} readOnly={lock} onChange={(e) => { if (!lock) patchAxis(index, { cards: axis.cards.map((item, itemIndex) => (itemIndex === cardIndex ? { ...item, title: e.target.value } : item)) }) }} />
                               </label>
                               <label className="admin-field">
                                 <span className="admin-field__label">부제</span>
-                                <input className="admin-input" value={card.subtitle} onChange={(e) => patchAxis(index, { cards: axis.cards.map((item, itemIndex) => (itemIndex === cardIndex ? { ...item, subtitle: e.target.value } : item)) })} />
+                                <input className="admin-input" value={show(card.subtitle)} readOnly={lock} onChange={(e) => { if (!lock) patchAxis(index, { cards: axis.cards.map((item, itemIndex) => (itemIndex === cardIndex ? { ...item, subtitle: e.target.value } : item)) }) }} />
                               </label>
                               <label className="admin-field admin-field--full">
                                 <span className="admin-field__label">설명</span>
-                                <textarea className="admin-input" rows={3} value={card.body} onChange={(e) => patchAxis(index, { cards: axis.cards.map((item, itemIndex) => (itemIndex === cardIndex ? { ...item, body: e.target.value } : item)) })} />
+                                <textarea className="admin-input" rows={3} value={show(card.body)} readOnly={lock} onChange={(e) => { if (!lock) patchAxis(index, { cards: axis.cards.map((item, itemIndex) => (itemIndex === cardIndex ? { ...item, body: e.target.value } : item)) }) }} />
                               </label>
                               <label className="admin-field">
                                 <span className="admin-field__label">태그</span>
-                                <input className="admin-input" value={card.tag} onChange={(e) => patchAxis(index, { cards: axis.cards.map((item, itemIndex) => (itemIndex === cardIndex ? { ...item, tag: e.target.value } : item)) })} />
+                                <input className="admin-input" value={show(card.tag)} readOnly={lock} onChange={(e) => { if (!lock) patchAxis(index, { cards: axis.cards.map((item, itemIndex) => (itemIndex === cardIndex ? { ...item, tag: e.target.value } : item)) }) }} />
                               </label>
                             </div>
                           </div>
@@ -150,7 +156,7 @@ export function EducationAxisEditor({
                       <div key={key} className="biz-bar-block">
                         <div className="biz-bar-row">
                           <button type="button" className="biz-bar" onClick={() => setOpen(open === key ? null : key)}>
-                            {item.place || '사례'}
+                            {show(item.place) || '사례'}
                           </button>
                           <button type="button" className="biz-x biz-x--inline" aria-label="사례 삭제" onClick={removeCase}>
                             ×
@@ -161,11 +167,11 @@ export function EducationAxisEditor({
                             <div className="admin-form-grid">
                               <label className="admin-field">
                                 <span className="admin-field__label">장소·사업</span>
-                                <input className="admin-input" value={item.place} onChange={(e) => patchAxis(index, { cases: axis.cases.map((row, rowIndex) => (rowIndex === caseIndex ? { ...row, place: e.target.value } : row)) })} />
+                                <input className="admin-input" value={show(item.place)} readOnly={lock} onChange={(e) => { if (!lock) patchAxis(index, { cases: axis.cases.map((row, rowIndex) => (rowIndex === caseIndex ? { ...row, place: e.target.value } : row)) }) }} />
                               </label>
                               <label className="admin-field admin-field--full">
                                 <span className="admin-field__label">내용</span>
-                                <textarea className="admin-input" rows={2} value={item.body} onChange={(e) => patchAxis(index, { cases: axis.cases.map((row, rowIndex) => (rowIndex === caseIndex ? { ...row, body: e.target.value } : row)) })} />
+                                <textarea className="admin-input" rows={2} value={show(item.body)} readOnly={lock} onChange={(e) => { if (!lock) patchAxis(index, { cases: axis.cases.map((row, rowIndex) => (rowIndex === caseIndex ? { ...row, body: e.target.value } : row)) }) }} />
                               </label>
                             </div>
                           </div>
@@ -193,7 +199,7 @@ export function EducationAxisEditor({
                       />
                       <label className="admin-field">
                         <span className="admin-field__label">사진 설명</span>
-                        <input className="admin-input" value={photo.alt} onChange={(e) => patchAxis(index, { photos: photos.map((row, rowIndex) => (rowIndex === photoIndex ? { ...row, alt: e.target.value } : row)) })} />
+                        <input className="admin-input" value={show(photo.alt)} readOnly={lock} onChange={(e) => { if (!lock) patchAxis(index, { photos: photos.map((row, rowIndex) => (rowIndex === photoIndex ? { ...row, alt: e.target.value } : row)) }) }} />
                       </label>
                     </div>
                   ))}

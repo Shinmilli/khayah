@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { AdminMediaUpload } from '../components/AdminMediaUpload'
+import { adminLocaleValue, isStructuralField } from '../adminLocaleCopy'
 import { BizHead, bizTitle } from '../biz/BizChrome'
 import { greetSectionOrder, kayaSectionOrder, transSectionOrder, type GreetMovingId, type KayaSectionId, type TransMovingId } from '../../kaya/kayaSectionOrder'
 import type { KayaPagesDocument } from '../../kaya/kayaPagesTypes'
@@ -166,19 +167,19 @@ export function AdminKayaSectionForms({
 }) {
   const fields = doc.fields
   const localeKey = (key: string) => {
-    if (editLocale !== 'en') return key
-    if (key.endsWith('En') || key.endsWith('Ko') || key.endsWith('On') || key.endsWith('Order') || key.endsWith('Mode') || key.endsWith('Side') || key === 'intro.bg' || key === 'intro.align') {
-      return key
-    }
+    if (editLocale !== 'en' || key.endsWith('En') || isStructuralField(key)) return key
     return `${key}.en`
   }
-  const text = (key: string) => fields[localeKey(key)] ?? ''
+  const text = (key: string) => {
+    if (editLocale !== 'en' || key.endsWith('En') || isStructuralField(key)) return fields[key] ?? ''
+    return adminLocaleValue('en', fields[key] ?? '', fields[`${key}.en`], key)
+  }
   const setLocaleField = (key: string, value: string) => setField(localeKey(key), value)
 
-  if (tab === 'intro') return <IntroForm text={text} setField={setLocaleField} doc={doc} setDoc={setDoc} heroImage={heroImage} onHeroImage={onHeroImage} />
+  if (tab === 'intro') return <IntroForm text={text} setField={setLocaleField} localeKey={localeKey} doc={doc} setDoc={setDoc} heroImage={heroImage} onHeroImage={onHeroImage} />
   if (tab === 'greet') return <GreetForm text={text} setField={setLocaleField} setDoc={setDoc} doc={doc} heroImage={heroImage} onHeroImage={onHeroImage} />
   if (tab === 'location') return <LocationForm text={text} setField={setLocaleField} />
-  return <TransForm text={text} setField={setLocaleField} doc={doc} setDoc={setDoc} heroImage={heroImage} onHeroImage={onHeroImage} finance={finance} setFinance={setFinance} />
+  return <TransForm text={text} setField={setLocaleField} doc={doc} setDoc={setDoc} heroImage={heroImage} onHeroImage={onHeroImage} finance={finance} setFinance={setFinance} editLocale={editLocale} />
 }
 
 function HeroUpload({ heroImage, onHeroImage }: { heroImage: string; onHeroImage: (url: string) => void }) {
@@ -289,6 +290,7 @@ function heroNote(url: string): string {
 function IntroForm({
   text,
   setField,
+  localeKey,
   doc,
   setDoc,
   heroImage,
@@ -296,6 +298,7 @@ function IntroForm({
 }: {
   text: (key: string) => string
   setField: (key: string, value: string) => void
+  localeKey: (key: string) => string
   doc: KayaPagesDocument
   setDoc: (next: KayaPagesDocument) => void
   heroImage: string
@@ -309,7 +312,7 @@ function IntroForm({
   const visibleChips = chips.reduce((count, value, index) => (value.trim() ? index + 1 : count), 0)
   const writeChips = (next: string[]) => {
     const fields = { ...doc.fields }
-    for (let index = 0; index < CHIP_COUNT; index += 1) fields[`intro.chip.${index}`] = next[index] ?? ''
+    for (let index = 0; index < CHIP_COUNT; index += 1) fields[localeKey(`intro.chip.${index}`)] = next[index] ?? ''
     setDoc({ ...doc, fields })
   }
   const photoSide = text('intro.photoSide') || 'right'
@@ -589,11 +592,11 @@ function IntroForm({
           <div className="kaya-hero-fields">
             <label className="admin-field">
               <span className="admin-field__label">영문 라벨</span>
-              <input className="admin-input" value={doc.fields['intro.heroLabel'] ?? 'ABOUT KHAYAH'} onChange={(e) => setField('intro.heroLabel', e.target.value)} />
+              <input className="admin-input" value={text('intro.heroLabel') || 'ABOUT KHAYAH'} onChange={(e) => setField('intro.heroLabel', e.target.value)} />
             </label>
             <label className="admin-field">
               <span className="admin-field__label">페이지 제목</span>
-              <input className="admin-input" value={doc.fields['intro.heroTitle'] ?? '카야 소개·CI'} onChange={(e) => setField('intro.heroTitle', e.target.value)} />
+              <input className="admin-input" value={(/overveiw/i.test(text('intro.heroTitle')) ? 'Overview · CI' : text('intro.heroTitle')) || '카야 소개·CI'} onChange={(e) => setField('intro.heroTitle', e.target.value)} />
             </label>
           </div>
         </div>
@@ -882,6 +885,7 @@ function TransForm({
   onHeroImage,
   finance,
   setFinance,
+  editLocale,
 }: {
   text: (key: string) => string
   setField: (key: string, value: string) => void
@@ -891,7 +895,10 @@ function TransForm({
   onHeroImage: (url: string) => void
   finance: FinancialReportsDocument | null
   setFinance: (next: FinancialReportsDocument) => void
+  editLocale: 'ko' | 'en'
 }) {
+  const copy = (value: string) => adminLocaleValue(editLocale, value)
+  const lock = editLocale === 'en'
   const setFields = (patch: Record<string, string>) => {
     setDoc({ ...doc, fields: { ...doc.fields, ...patch } })
   }
@@ -990,8 +997,10 @@ function TransForm({
                     <span className="admin-field__label">항목명</span>
                     <input
                       className="admin-input"
-                      value={item.label}
+                      value={copy(item.label)}
+                      readOnly={lock}
                       onChange={(e) => {
+                        if (lock) return
                         const next = actions.map((row, rowIndex) => (rowIndex === index ? { ...row, label: e.target.value } : row))
                         setFields(disclosurePatch(next))
                       }}
@@ -1102,7 +1111,8 @@ function TransForm({
               <span className="admin-field__label">{String(index + 1).padStart(2, '0')} 제목</span>
               <input
                 className="admin-input"
-                value={item.title}
+                value={copy(item.title)}
+                readOnly={lock}
                 onChange={(e) => {
                   const next = principles.map((row, rowIndex) => (rowIndex === index ? { ...row, title: e.target.value } : row))
                   setFields(principlePatch(next))
@@ -1114,7 +1124,8 @@ function TransForm({
               <textarea
                 className="admin-input"
                 rows={2}
-                value={item.body}
+                value={copy(item.body)}
+                readOnly={lock}
                 onChange={(e) => {
                   const next = principles.map((row, rowIndex) => (rowIndex === index ? { ...row, body: e.target.value } : row))
                   setFields(principlePatch(next))
@@ -1171,7 +1182,8 @@ function TransForm({
                   <input
                     className="admin-input"
                     aria-label="항목"
-                    value={item.dt}
+                    value={copy(item.dt)}
+                    readOnly={lock}
                     onChange={(e) => {
                       const next = compliance.map((row, rowIndex) => (rowIndex === index ? { ...row, dt: e.target.value } : row))
                       setFields(compliancePatch(next))
@@ -1182,7 +1194,8 @@ function TransForm({
                   <input
                     className="admin-input"
                     aria-label="내용"
-                    value={item.dd}
+                    value={copy(item.dd)}
+                    readOnly={lock}
                     onChange={(e) => {
                       const next = compliance.map((row, rowIndex) => (rowIndex === index ? { ...row, dd: e.target.value } : row))
                       setFields(compliancePatch(next))

@@ -17,8 +17,8 @@ function newSlideId(): string {
 }
 
 const EDIT_LOCALES: { id: HeroBannerEditLocale; label: string }[] = [
-  { id: 'ko', label: '한국어' },
-  { id: 'en', label: 'English' },
+  { id: 'ko', label: '국문' },
+  { id: 'en', label: '영문' },
 ]
 
 export function AdminBannerPage() {
@@ -151,9 +151,9 @@ export function AdminBannerPage() {
         </div>
         <div className="admin-page__actions">
           <div className="admin-segmented" role="group" aria-label="편집 언어">
-            {EDIT_LOCALES.map(({ id }) => (
+            {EDIT_LOCALES.map(({ id, label }) => (
               <button key={id} type="button" className={`admin-segmented__btn${editLocale === id ? ' admin-segmented__btn--active' : ''}`} onClick={() => setEditLocale(id)}>
-                {id === 'ko' ? '국문' : '영문'}
+                {label}
               </button>
             ))}
           </div>

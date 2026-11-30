@@ -23,8 +23,8 @@ function newCardId(): string {
 }
 
 const EDIT_LOCALES: { id: BusinessHubEditLocale; label: string }[] = [
-  { id: 'ko', label: '한국어' },
-  { id: 'en', label: 'English' },
+  { id: 'ko', label: '국문' },
+  { id: 'en', label: '영문' },
 ]
 
 const HUB_LABEL: Record<BusinessHub, string> = {

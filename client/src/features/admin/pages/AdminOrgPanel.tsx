@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { adminLocaleValue } from '../adminLocaleCopy'
 import { AdminMediaUpload } from '../components/AdminMediaUpload'
 import type { KayaMember, KayaPagesDocument } from '../../kaya/kayaPagesTypes'
 import { breaksToHtml, plainTextFromBreaks } from '../../../utils/lineBreaks'
@@ -217,11 +218,11 @@ export function AdminOrgPanel({
                   >
                     <td className="admin-org__grip" aria-label="드래그해서 순서 변경">⋮⋮</td>
                     <td>
-                      <span className={`admin-org__tag${row.group === '전문위원회' ? ' admin-org__tag--expert' : ''}`}>{row.group}</span>
+                      <span className={`admin-org__tag${row.group === '전문위원회' ? ' admin-org__tag--expert' : ''}`}>{locale === 'en' ? adminLocaleValue('en', row.group) : row.group}</span>
                     </td>
-                    <td className="admin-org__name">{locale === 'en' ? row.nameEn || row.name : row.name}</td>
-                    <td>{row.badge}</td>
-                    <td className="admin-org__bio">{locale === 'en' ? row.bioEn || row.role : row.role}</td>
+                    <td className="admin-org__name">{locale === 'en' ? adminLocaleValue('en', row.name, row.nameEn) : row.name}</td>
+                    <td>{locale === 'en' ? adminLocaleValue('en', row.badge) : row.badge}</td>
+                    <td className="admin-org__bio">{locale === 'en' ? adminLocaleValue('en', row.role, row.bioEn) : row.role}</td>
                     <td className="admin-org__term">{termText(row)}</td>
                     <td>
                       <label className="admin-onoff">

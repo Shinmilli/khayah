@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AdminMediaUpload } from '../components/AdminMediaUpload'
+import { adminLocaleValue, isStructuralField, projectLocaleFields } from '../adminLocaleCopy'
 import { AdminLocaleEmptyNote, AdminLocaleTabs, type AdminEditLocale } from '../components/AdminLocaleTabs'
 import { AdminSaveActions, draftStatus, takeUnpublished } from '../AdminSaveActions'
 import { adminFetchBizSupport, adminFetchBusinessHubCards, adminPutBizSupport, adminPutBusinessHubCards, type SaveMode } from '../../../services/api'
@@ -188,6 +189,15 @@ function fieldNode(
       {field.em ? null : field.label.includes('제목') && limitWarning('title', shown, titleLimit, lineLimit) ? <span className="admin-field__warn">{limitWarning('title', shown, titleLimit, lineLimit)}</span> : null}
     </label>
   )
+}
+
+const INTRO_LABEL_EN: Record<string, string> = {
+  dom: 'Programs in Korea',
+  dedu: 'Education',
+  ovs: 'Global Programs',
+  oedu: 'Global Education',
+  vol: 'Global Volunteers',
+  res: 'Research Programs',
 }
 
 const INTRO_PAGES: Array<{ id: string; label: string; fields: Field[] }> = [
@@ -725,10 +735,31 @@ export function AdminBizSupportPage() {
   }, [pageParam])
 
   const setField = (key: string, value: string) => {
-    setDoc((prev) => (prev ? { ...prev, fields: { ...prev.fields, [key]: value } } : prev))
+    setDoc((prev) => {
+      if (!prev) return prev
+      const storeKey = editLocale === 'en' && !key.endsWith('.en') && !isStructuralField(key) ? `${key}.en` : key
+      return { ...prev, fields: { ...prev.fields, [storeKey]: value } }
+    })
   }
   const setFields = (fields: Record<string, string>) => {
-    setDoc((prev) => (prev ? { ...prev, fields } : prev))
+    setDoc((prev) => {
+      if (!prev) return prev
+      if (editLocale !== 'en') return { ...prev, fields }
+      const next = { ...prev.fields }
+      for (const [key, value] of Object.entries(fields)) {
+        if (key.endsWith('.en')) {
+          next[key] = value
+          continue
+        }
+        if (isStructuralField(key)) {
+          if (value !== (prev.fields[key] ?? '')) next[key] = value
+          continue
+        }
+        const shown = adminLocaleValue('en', prev.fields[key] ?? '', prev.fields[`${key}.en`], key)
+        if (value !== shown) next[`${key}.en`] = value
+      }
+      return { ...prev, fields: next }
+    })
   }
 
   const patchMenu = (key: string, patch: { label?: string; labelEn?: string; target?: string; tabs?: string }) => {
@@ -773,6 +804,7 @@ export function AdminBizSupportPage() {
     )
   }
 
+  const shownFields = projectLocaleFields(doc.fields, editLocale)
   const intro = INTRO_PAGES.find((page) => page.id === introId) ?? INTRO_PAGES[0]
   const fields = tab === 'intro' ? intro.fields : tab === 'common' || tab === 'settings' ? [] : PAGE_FIELDS[tab]
   const sectionPage = tab === 'intro' ? intro.id : tab
@@ -850,25 +882,26 @@ export function AdminBizSupportPage() {
         <HubCards
           hub={introId === 'dom' ? 'domestic' : 'overseas'}
           cards={hubDoc.cards}
+          locale={editLocale}
           onChange={(cards) => setHubDoc({ ...hubDoc, cards })}
         />
       )
     }
     if (name.startsWith('원칙') && (introId === 'dom' || introId === 'ovs' || introId === 'res')) {
       const prefix = introId === 'ovs' ? 'ovs.p' : introId === 'res' ? 'res.p' : 'dom.p'
-      return <PrincipleCards fields={doc.fields} prefix={prefix} max={4} onFields={setFields} />
+      return <PrincipleCards fields={shownFields} prefix={prefix} max={4} onFields={setFields} />
     }
     if (name.startsWith('프로그램')) {
       return introId === 'oedu'
-        ? <AxisCards fields={doc.fields} onFields={setFields} />
-        : <ProgramCards fields={doc.fields} onFields={setFields} />
+        ? <AxisCards fields={shownFields} onFields={setFields} />
+        : <ProgramCards fields={shownFields} onFields={setFields} />
     }
-    if (name.startsWith('단계')) return <StepList fields={doc.fields} onFields={setFields} />
-    if (name.startsWith('하단 카드') && introId === 'res') return <BottomCards fields={doc.fields} onFields={setFields} />
-    if (name.startsWith('하단') && introId === 'vol') return <VolunteerPhotos fields={doc.fields} onFields={setFields} />
+    if (name.startsWith('단계')) return <StepList fields={shownFields} onFields={setFields} />
+    if (name.startsWith('하단 카드') && introId === 'res') return <BottomCards fields={shownFields} onFields={setFields} />
+    if (name.startsWith('하단') && introId === 'vol') return <VolunteerPhotos fields={shownFields} onFields={setFields} />
     if (name.startsWith('진행사업')) {
       const prefix = introId === 'oedu' ? 'oedu' : introId === 'vol' ? 'vol' : introId === 'res' ? 'res' : 'dedu'
-      return <CtaFields fields={doc.fields} prefix={prefix} onFields={setFields} />
+      return <CtaFields fields={shownFields} prefix={prefix} onFields={setFields} />
     }
     return null
   }
@@ -912,7 +945,7 @@ export function AdminBizSupportPage() {
                         className="admin-input"
                         value={
                           editLocale === 'en'
-                            ? row.labelEn || ''
+                            ? adminLocaleValue('en', row.label || MENU_LABEL[row.key] || '', row.labelEn)
                             : row.label || MENU_LABEL[row.key] || ''
                         }
                         onChange={(e) =>
@@ -955,7 +988,15 @@ export function AdminBizSupportPage() {
             <div className="admin-form-grid">
               <label className="admin-field">
                 <span className="admin-field__label">제목</span>
-                <input className="admin-input" value={doc.otherTitle ?? 'MORE · 다른 사업 보기'} onChange={(e) => setDoc({ ...doc, otherTitle: e.target.value })} />
+                <input
+                  className="admin-input"
+                  readOnly={editLocale === 'en'}
+                  value={editLocale === 'en' ? adminLocaleValue('en', doc.otherTitle ?? 'MORE · 다른 사업 보기') : (doc.otherTitle ?? 'MORE · 다른 사업 보기')}
+                  onChange={(e) => {
+                    if (editLocale === 'en') return
+                    setDoc({ ...doc, otherTitle: e.target.value })
+                  }}
+                />
               </label>
               <div className="admin-field">
                 <span className="admin-field__label">표시 방식</span>
@@ -1052,7 +1093,7 @@ export function AdminBizSupportPage() {
                 setParams(next, { replace: true })
               }}
             >
-              {page.label}
+              {editLocale === 'en' ? INTRO_LABEL_EN[page.id] ?? page.label : page.label}
             </button>
           ))}
         </div>
@@ -1061,14 +1102,14 @@ export function AdminBizSupportPage() {
       {tab === 'guide' || tab === 'method' ? (
         <SupportComposer
           page={tab}
-          doc={doc}
+          doc={{ ...doc, fields: shownFields }}
           setField={setField}
           onToggle={toggleSupport}
           onReorder={reorderSupport}
           renderFields={(match) => (
             <FieldStack
               rows={fields.filter((field) => match(field.key))}
-              values={doc.fields}
+              values={shownFields}
               setField={setField}
               titleLimit={doc.titleLimit}
               lineLimit={doc.lineLimit}
@@ -1112,9 +1153,9 @@ export function AdminBizSupportPage() {
                   })
                 }}>섹션 삭제</button> : null}
               >
-                {tab === 'academy' ? <AcademyModeSwitch title={group.title} values={doc.fields} setField={setField} /> : tab === 'cnc' ? <ComfortModeSwitch title={group.title} values={doc.fields} setField={setField} /> : null}
+                {tab === 'academy' ? <AcademyModeSwitch title={group.title} values={shownFields} setField={setField} /> : tab === 'cnc' ? <ComfortModeSwitch title={group.title} values={shownFields} setField={setField} /> : null}
               </BizHead>
-              {group.enabled ? ((tab === 'academy' ? <AcademyBody title={group.title} values={doc.fields} setField={setField} /> : tab === 'cnc' ? <ComfortBody title={group.title} values={doc.fields} setField={setField} /> : null) ?? introBody(group.title) ?? <FieldStack rows={group.rows} values={doc.fields} setField={setField} titleLimit={doc.titleLimit} lineLimit={doc.lineLimit} />) : null}
+              {group.enabled ? ((tab === 'academy' ? <AcademyBody title={group.title} values={shownFields} setField={setField} /> : tab === 'cnc' ? <ComfortBody title={group.title} values={shownFields} setField={setField} /> : null) ?? introBody(group.title) ?? <FieldStack rows={group.rows} values={shownFields} setField={setField} titleLimit={doc.titleLimit} lineLimit={doc.lineLimit} />) : null}
             </section>
             )
           })

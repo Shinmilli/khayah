@@ -15,6 +15,7 @@ export type BizMenuItem = {
   key: string
   order: number
   label: string
+  labelEn?: string
   target: string
   tabs: string
 }
@@ -629,7 +630,11 @@ function normalize(body: unknown): BizSupportDocument {
   if (!isPlainObject(body)) return base
   const incoming = isPlainObject(body.fields) ? body.fields : {}
   const fields: Record<string, string> = {}
-  for (const key of Object.keys(FIELDS)) fields[key] = text(incoming[key], FIELDS[key])
+  for (const key of Object.keys(FIELDS)) {
+    fields[key] = text(incoming[key], FIELDS[key])
+    const enKey = `${key}.en`
+    if (Object.prototype.hasOwnProperty.call(incoming, enKey)) fields[enKey] = text(incoming[enKey], '', 8000)
+  }
   if (!String(incoming['method.receipt.1.title'] ?? '').trim() && String(incoming['method.receiptCard'] ?? '').trim()) {
     fields['method.receipt.1.title'] = text(incoming['method.receiptCard'], FIELDS['method.receipt.1.title'])
   }
@@ -654,6 +659,7 @@ function normalize(body: unknown): BizSupportDocument {
       key: key || baseRow?.key || `menu-${index + 1}`,
       order: Math.round(num(item.order, baseRow?.order ?? index + 1)),
       label: text(item.label, baseRow?.label ?? '', 40),
+      labelEn: text(item.labelEn, baseRow?.labelEn ?? '', 80),
       target: text(item.target, baseRow?.target ?? '', 80),
       tabs: text(item.tabs, baseRow?.tabs ?? '', 200),
     }
