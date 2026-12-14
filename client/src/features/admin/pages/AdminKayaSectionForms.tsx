@@ -997,11 +997,20 @@ function TransForm({
                     <span className="admin-field__label">항목명</span>
                     <input
                       className="admin-input"
-                      value={copy(item.label)}
-                      readOnly={lock}
+                      value={
+                        editLocale === 'en'
+                          ? item.labelEn.trim() || adminLocaleValue('en', item.label)
+                          : item.label
+                      }
                       onChange={(e) => {
-                        if (lock) return
-                        const next = actions.map((row, rowIndex) => (rowIndex === index ? { ...row, label: e.target.value } : row))
+                        const value = e.target.value
+                        const next = actions.map((row, rowIndex) =>
+                          rowIndex === index
+                            ? editLocale === 'en'
+                              ? { ...row, labelEn: value }
+                              : { ...row, label: value }
+                            : row,
+                        )
                         setFields(disclosurePatch(next))
                       }}
                     />

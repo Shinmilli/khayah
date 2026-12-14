@@ -16,12 +16,11 @@ type Intro = {
 }
 
 function shownKicker(intro: Intro | undefined, fallback: string, on: boolean, english: boolean) {
-  if (!on) return english ? draftEnOr(fallback) : fallback
   const [fallbackEn, ...rest] = fallback.split(' · ')
-  const en = intro?.kicker || fallbackEn
-  if (english) return draftEnOr(en)
-  const ko = intro?.kickerKo || rest.join(' · ')
-  return [en, ko].filter(Boolean).join(' · ')
+  const en = on ? intro?.kicker || fallbackEn : fallbackEn
+  const ko = on ? intro?.kickerKo || rest.join(' · ') : rest.join(' · ')
+  const line = on ? [en, ko].filter(Boolean).join(' · ') : fallback
+  return english ? draftEnOr(line) : line
 }
 
 function bandClass(intro?: Intro, extra = '') {

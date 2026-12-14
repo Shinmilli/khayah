@@ -7,6 +7,7 @@ import { AdminSaveActions, draftStatus, takeUnpublished } from '../AdminSaveActi
 import { adminFetchBizSupport, adminFetchBusinessHubCards, adminPutBizSupport, adminPutBusinessHubCards, type SaveMode } from '../../../services/api'
 import type { BusinessHubCardsDocument } from '../../business/businessHubCardsTypes'
 import { AxisCards, BottomCards, CtaFields, HubCards, PrincipleCards, ProgramCards, StepList, VolunteerPhotos } from '../biz/IntroCards'
+import { menuFieldHref } from '../../biz/bizMenu'
 import { resetBizSupportCache } from '../../biz/useBizSupport'
 import type { BizSupportDocument } from '../../biz/bizSupportTypes'
 import { BizHead, bizTitle, mergePanels, movePanels, removePanel, sortPanels, togglePanel } from '../biz/BizChrome'
@@ -954,8 +955,13 @@ export function AdminBizSupportPage() {
                       />
                     </label>
                     <label className="admin-field">
-                      <span className="admin-field__label">연결 페이지</span>
-                      <input className="admin-input" value={row.target ?? ''} onChange={(e) => patchMenu(row.key, { target: e.target.value })} />
+                      <span className="admin-field__label">연결 사이트</span>
+                      <input
+                        className="admin-input"
+                        value={menuFieldHref(row.key, row.target)}
+                        placeholder="/business/domestic"
+                        onChange={(e) => patchMenu(row.key, { target: e.target.value })}
+                      />
                     </label>
                     <label className="admin-field">
                       <span className="admin-field__label">하위 탭</span>

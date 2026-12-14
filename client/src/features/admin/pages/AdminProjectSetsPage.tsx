@@ -389,6 +389,9 @@ function PageTab({
   const lock = locale === 'en'
   const header = doc.pages[pageKey]
   const view = fillPublicPage(header, pageKey)
+  const kickerLine = pageKey === 'education' || pageKey === 'domestic'
+    ? view.introKicker
+    : [view.introKicker, view.introKickerKo].filter((part) => part.trim()).join(' · ')
   const [cardsCleared, setCardsCleared] = useState(false)
   const [flowCleared, setFlowCleared] = useState(false)
   useEffect(() => {
@@ -454,23 +457,26 @@ function PageTab({
       {head('intro', '소개')}
       {shown('intro') ? <>
       <div className="admin-form-grid">
-        {pageKey === 'education' ? (
-          <label className="admin-field admin-field--full">
-            <span className="admin-field__label">소제목</span>
-            <input className="admin-input" value={show(view.introKicker)} readOnly={lock} onChange={(e) => { if (!lock) onChange({ ...header, introKicker: e.target.value }) }} />
-          </label>
-        ) : (
-          <>
-            <label className="admin-field">
-              <span className="admin-field__label">소제목 (영문)</span>
-              <input className="admin-input" value={show(view.introKicker)} readOnly={lock} onChange={(e) => { if (!lock) onChange({ ...header, introKicker: e.target.value }) }} />
-            </label>
-            <label className="admin-field">
-              <span className="admin-field__label">소제목 (국문)</span>
-              <input className="admin-input" value={show(view.introKickerKo)} readOnly={lock} onChange={(e) => { if (!lock) onChange({ ...header, introKickerKo: e.target.value }) }} />
-            </label>
-          </>
-        )}
+        <label className="admin-field admin-field--full">
+          <span className="admin-field__label">소제목</span>
+          <input
+            className="admin-input"
+            value={locale === 'en' ? show(kickerLine) : kickerLine}
+            readOnly={lock}
+            onChange={(e) => {
+              if (lock) return
+              const next = e.target.value
+              if (pageKey === 'education' || pageKey === 'domestic') {
+                onChange({ ...header, introKicker: next })
+                return
+              }
+              const splitAt = next.indexOf(' · ')
+              onChange(splitAt < 0
+                ? { ...header, introKicker: next, introKickerKo: '' }
+                : { ...header, introKicker: next.slice(0, splitAt), introKickerKo: next.slice(splitAt + 3) })
+            }}
+          />
+        </label>
         <label className="admin-field">
           <span className="admin-field__label">제목 (한 줄)</span>
           <input className="admin-input" value={show(view.introTitle)} readOnly={lock} onChange={(e) => { if (!lock) onChange({ ...header, introTitle: e.target.value }) }} />

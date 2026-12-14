@@ -33,7 +33,12 @@ function text(v: unknown, fallback: string, max = 4000): string {
   return typeof v === 'string' ? v.trim().slice(0, max) : fallback
 }
 
+const KO_ORG_CHART = '/images/about/org-chart.jpg'
+const ORG_IMAGE_ALT_EN =
+  'KHAYAH organization chart: International Development, External Affairs & PR, and Management Support, with the Board of Directors and the Advisory Committee on either side.'
+
 function sharedAssetKey(key: string): boolean {
+  if (key === 'org.image') return false
   return /(?:photo|image|src|href|url|logo|icon|json)$/i.test(key)
 }
 
@@ -288,6 +293,16 @@ function normalize(body: unknown): KayaPagesDocument {
       termEnd: text(item.termEnd, '', 40),
     } satisfies KayaMember
   })
+  if (!Object.prototype.hasOwnProperty.call(incoming, 'org.image.en')) {
+    const current = fields['org.image']
+    if (current && current !== KO_ORG_CHART) {
+      fields['org.image.en'] = current
+      fields['org.image'] = KO_ORG_CHART
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(incoming, 'org.imageAlt.en')) {
+    fields['org.imageAlt.en'] = ORG_IMAGE_ALT_EN
+  }
   return { version: 1, fields, members }
 }
 

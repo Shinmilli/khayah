@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLocale } from '../../i18n/LocaleContext'
+import { BizMenuLink } from '../biz/BizMenuLink'
+import { publishedMenuLabel, withMenuHrefs } from '../biz/bizMenu'
 import { useBizSupport } from '../biz/useBizSupport'
 import { filterNavLinks, NAV_MENU_COLUMNS } from '../nav/navVisibilityTypes'
 import { useNavVisibility } from '../nav/useNavVisibility'
@@ -56,10 +58,13 @@ export function BusinessHubCards({ hub }: { hub: BusinessHub }) {
   if (shown.length === 0) return null
 
   if (hub === 'domestic' || hub === 'overseas') {
-    const others = filterNavLinks(
-      NAV_MENU_COLUMNS.find((col) => col.topKey === 'business')?.links ?? [],
-      visibility,
-    ).filter((section) => section.key !== hub)
+    const others = withMenuHrefs(
+      filterNavLinks(
+        NAV_MENU_COLUMNS.find((col) => col.topKey === 'business')?.links ?? [],
+        visibility,
+      ).filter((section) => section.key !== hub),
+      biz?.menu,
+    )
     const programsLabel = hub === 'overseas'
       ? locale === 'en' ? 'Overseas programs' : '해외사업 분야'
       : locale === 'en' ? 'Domestic programs' : '국내사업 분야'
@@ -125,12 +130,12 @@ export function BusinessHubCards({ hub }: { hub: BusinessHub }) {
               <p className="dom-kicker">{locale === 'en' ? 'MORE · Explore More Programs' : 'MORE · 다른 사업 보기'}</p>
               <div className="dom-more__row">
                 {others.map((section) => (
-                  <Link key={section.key} className="dom-go" to={localize(section.to)}>
-                    {messages.nav.links[section.key]}
+                  <BizMenuLink key={section.key} className="dom-go" to={section.to}>
+                    {publishedMenuLabel(biz?.menu, section.key, locale, messages.nav.links[section.key])}
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B11E3B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M5 12h14M13 6l6 6-6 6" />
                     </svg>
-                  </Link>
+                  </BizMenuLink>
                 ))}
               </div>
             </div>

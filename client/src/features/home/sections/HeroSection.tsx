@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { BizMenuLink } from '../../biz/BizMenuLink'
+import { publishedMenuHref, publishedMenuLabel } from '../../biz/bizMenu'
 import { donateHref, useBizSupport } from '../../biz/useBizSupport'
 import { HERO_BIZ_LINKS, HERO_SLIDE_IMAGES } from '../homeRedesignData'
 import type { HeroBannerPublicSlide } from '../heroBannerTypes'
@@ -31,7 +32,7 @@ function sameSlides(a: HeroBannerPublicSlide[], b: HeroBannerPublicSlide[]): boo
 
 export function HeroSection() {
   const biz = useBizSupport()
-  const { locale, messages, localize } = useLocale()
+  const { locale, messages } = useLocale()
   const m = messages.home.hero
   const fallbackSlides = useMemo(
     () =>
@@ -151,14 +152,18 @@ export function HeroSection() {
       </div>
 
       <nav className="hero-biz-strip" aria-label={m.bizStrip}>
-        {HERO_BIZ_LINKS.map((item, i) => (
-          <Link key={item.to} to={localize(item.to)} className="hero-biz-strip__item">
-            <span className="hero-biz-strip__icon" aria-hidden="true">
-              {BIZ_SVGS[i]}
-            </span>
-            <span className="hero-biz-strip__label">{m.bizLabels[i]}</span>
-          </Link>
-        ))}
+        {HERO_BIZ_LINKS.map((item, i) => {
+          const key = (['domestic', 'overseas', 'advocacy', 'researchSocial'] as const)[i]
+          const row = biz?.menu.find((entry) => entry.key === key)
+          return (
+            <BizMenuLink key={key} to={publishedMenuHref(key, item.to, row?.target)} className="hero-biz-strip__item">
+              <span className="hero-biz-strip__icon" aria-hidden="true">
+                {BIZ_SVGS[i]}
+              </span>
+              <span className="hero-biz-strip__label">{publishedMenuLabel(biz?.menu, key, locale, m.bizLabels[i])}</span>
+            </BizMenuLink>
+          )
+        })}
       </nav>
     </section>
   )

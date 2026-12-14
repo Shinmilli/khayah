@@ -511,19 +511,39 @@ const SECTIONS: BizSection[] = [
   enabled: enabled !== false,
 }))
 
+const MENU_PATH: Record<string, string> = {
+  domestic: '/business/domestic',
+  domesticEducation: '/business/domestic/education',
+  domesticProjects: '/business/domestic/projects',
+  overseas: '/business/overseas',
+  overseasEducation: '/business/overseas/education',
+  overseasVolunteer: '/business/overseas/volunteer',
+  overseasProjects: '/business/overseas/projects',
+  advocacy: '/business/advocacy',
+  researchProjects: '/business/advocacy/projects',
+  researchSocial: '/business/social',
+  socialAcademy: '/business/social/academy',
+  socialComfort: '/business/social/color-and-comfort',
+}
+
+function isSiteLink(value: string): boolean {
+  const raw = value.trim()
+  return raw.startsWith('/') || /^https?:\/\//i.test(raw)
+}
+
 const MENU: BizMenuItem[] = [
-  ['domestic', 1, '국내사업', '국내사업 소개', '국내사업 소개 · 국내교육 소개 · 국내 진행사업'],
-  ['domesticEducation', 1, '국내 · 교육', '국내교육 소개', ''],
-  ['domesticProjects', 2, '국내 진행사업', '국내 진행사업', ''],
-  ['overseas', 2, '해외사업', '해외사업 소개', '해외사업 소개 · 해외 교육 · 해외봉사단 · 해외 진행사업'],
-  ['overseasEducation', 1, '해외 · 교육', '해외 교육 소개', ''],
-  ['overseasVolunteer', 2, '해외봉사단', '해외봉사단 소개', ''],
-  ['overseasProjects', 3, '해외 진행사업', '해외 진행사업', ''],
-  ['advocacy', 3, '연구사업', '연구사업 소개', '연구사업 소개 · 연구사업 진행사업'],
-  ['researchProjects', 1, '연구사업 진행사업', '연구사업 진행사업', ''],
+  ['domestic', 1, '국내사업', '/business/domestic', '국내사업 소개 · 국내교육 소개 · 국내 진행사업'],
+  ['domesticEducation', 1, '국내 · 교육', '/business/domestic/education', ''],
+  ['domesticProjects', 2, '국내 진행사업', '/business/domestic/projects', ''],
+  ['overseas', 2, '해외사업', '/business/overseas', '해외사업 소개 · 해외 교육 · 해외봉사단 · 해외 진행사업'],
+  ['overseasEducation', 1, '해외 · 교육', '/business/overseas/education', ''],
+  ['overseasVolunteer', 2, '해외봉사단', '/business/overseas/volunteer', ''],
+  ['overseasProjects', 3, '해외 진행사업', '/business/overseas/projects', ''],
+  ['advocacy', 3, '연구사업', '/business/advocacy', '연구사업 소개 · 연구사업 진행사업'],
+  ['researchProjects', 1, '연구사업 진행사업', '/business/advocacy/projects', ''],
   ['researchSocial', 4, '소셜비즈니스', '/business/social', '소셜비즈니스 소개 · 카야 아카데미 · 컬러앤컴포트'],
-  ['socialAcademy', 1, '카야 아카데미', '카야 아카데미', ''],
-  ['socialComfort', 2, '컬러앤컴포트', '컬러앤컴포트', ''],
+  ['socialAcademy', 1, '카야 아카데미', '/business/social/academy', ''],
+  ['socialComfort', 2, '컬러앤컴포트', '/business/social/color-and-comfort', ''],
 ].map(([key, order, label, target, tabs]) => ({
   key: String(key),
   order: Number(order),
@@ -667,12 +687,15 @@ function normalize(body: unknown): BizSupportDocument {
   const menu = menuRows.filter(isPlainObject).map((item, index) => {
     const key = text(item.key, '', 40)
     const baseRow = base.menu.find((row) => row.key === key)
+    const menuKey = key || baseRow?.key || `menu-${index + 1}`
+    const rawTarget = text(item.target, '', 200)
+    const canonical = MENU_PATH[menuKey] || (baseRow && isSiteLink(baseRow.target) ? baseRow.target : '')
     return {
-      key: key || baseRow?.key || `menu-${index + 1}`,
+      key: menuKey,
       order: Math.round(num(item.order, baseRow?.order ?? index + 1)),
-      label: text(item.label, baseRow?.label ?? '', 40),
+      label: text(item.label, baseRow?.label ?? '', 80),
       labelEn: text(item.labelEn, baseRow?.labelEn ?? '', 80),
-      target: text(item.target, baseRow?.target ?? '', 80),
+      target: isSiteLink(rawTarget) ? rawTarget : canonical || text(item.target, baseRow?.target ?? '', 200),
       tabs: text(item.tabs, baseRow?.tabs ?? '', 200),
     }
   })

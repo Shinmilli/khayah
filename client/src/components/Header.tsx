@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { SITE_NAME } from '../constants'
+import { BizMenuLink } from '../features/biz/BizMenuLink'
+import { publishedMenuLabel, withMenuHrefs } from '../features/biz/bizMenu'
 import { donateHref, useBizSupport } from '../features/biz/useBizSupport'
 import { useImpactPage } from '../features/impact/useImpactPage'
 import { pageHeroImageForPath, prefetchPageHeroImage } from '../constants/pageHeroImages'
@@ -94,7 +96,7 @@ export function Header() {
 
   const loc = (to: string) => localize(to)
   const topLabel = (key: NavTopKey) => nav.top[key]
-  const linkLabel = (key: NavLinkKey) => nav.links[key]
+  const linkLabel = (key: NavLinkKey) => publishedMenuLabel(biz?.menu, key, locale, nav.links[key])
 
   const navColumns = useMemo(() => {
     const columns = filterNavColumns(NAV_MENU_COLUMNS, navVisibility)
@@ -109,7 +111,9 @@ export function Header() {
       [...links]
         .sort((a, b) => orderOf(a.key) - orderOf(b.key))
         .map((link) => ({ ...link, children: link.children ? sortLinks(link.children) : undefined }))
-    return columns.map((col) => withImpact(col.topKey === 'business' ? { ...col, links: sortLinks(col.links) } : col))
+    return columns.map((col) =>
+      withImpact(col.topKey === 'business' ? { ...col, links: withMenuHrefs(sortLinks(col.links), biz.menu) } : col),
+    )
   }, [navVisibility, biz, impact, locale])
   const navByKey = useMemo(() => new Map(navColumns.map((c) => [c.topKey, c])), [navColumns])
   const visibleTopLinks = useMemo(
@@ -240,28 +244,28 @@ export function Header() {
         const label = linkLabel(l.key)
         return l.children?.length ? (
           <div key={`${l.to}-${l.key}`} className="site-header__submenu-group">
-            <Link to={loc(l.to)} role="menuitem" className="site-header__submenu-group-title" onClick={closeDesktopMenu}>
+            <BizMenuLink to={l.to} role="menuitem" className="site-header__submenu-group-title" onClick={closeDesktopMenu}>
               {label}
-            </Link>
+            </BizMenuLink>
             <div className="site-header__submenu-sublinks" aria-label={nav.aria.subcategory(label)}>
               {l.children.map((c) => (
-                <Link
+                <BizMenuLink
                   key={`${l.to}__${c.to}__${c.key}`}
-                  to={loc(c.to)}
+                  to={c.to}
                   role="menuitem"
                   className="site-header__submenu-sublink"
                   onClick={closeDesktopMenu}
                 >
                   {linkLabel(c.key)}
-                </Link>
+                </BizMenuLink>
               ))}
             </div>
           </div>
         ) : (
           <div key={`${l.to}-${l.key}`} className="site-header__submenu-group site-header__submenu-group--single">
-            <Link to={loc(l.to)} role="menuitem" className="site-header__submenu-group-title" onClick={closeDesktopMenu}>
+            <BizMenuLink to={l.to} role="menuitem" className="site-header__submenu-group-title" onClick={closeDesktopMenu}>
               {label}
-            </Link>
+            </BizMenuLink>
           </div>
         )
       })}
@@ -271,9 +275,9 @@ export function Header() {
   const renderMobileLinks = (col: NavMenuColumn) => {
     if (!col.links?.length) {
       return columnAllLinks(col).map((l) => (
-        <Link key={`${l.to}-${l.key}`} to={loc(l.to)} onClick={closeMobile}>
+        <BizMenuLink key={`${l.to}-${l.key}`} to={l.to} onClick={closeMobile}>
           {linkLabel(l.key)}
-        </Link>
+        </BizMenuLink>
       ))
     }
 
@@ -281,21 +285,21 @@ export function Header() {
       const label = linkLabel(l.key)
       return l.children?.length ? (
         <div key={`${l.to}-${l.key}`} className="site-header__mobile-subgroup">
-          <Link to={loc(l.to)} onClick={closeMobile} className="site-header__mobile-subgroup-title">
+          <BizMenuLink to={l.to} onClick={closeMobile} className="site-header__mobile-subgroup-title">
             {label}
-          </Link>
+          </BizMenuLink>
           <div className="site-header__mobile-sublinks" aria-label={nav.aria.subcategory(label)}>
             {l.children.map((c) => (
-              <Link key={`${l.to}__${c.to}__${c.key}`} to={loc(c.to)} onClick={closeMobile}>
+              <BizMenuLink key={`${l.to}__${c.to}__${c.key}`} to={c.to} onClick={closeMobile}>
                 {linkLabel(c.key)}
-              </Link>
+              </BizMenuLink>
             ))}
           </div>
         </div>
       ) : (
-        <Link key={`${l.to}-${l.key}`} to={loc(l.to)} onClick={closeMobile}>
+        <BizMenuLink key={`${l.to}-${l.key}`} to={l.to} onClick={closeMobile}>
           {label}
-        </Link>
+        </BizMenuLink>
       )
     })
   }
@@ -373,8 +377,8 @@ export function Header() {
                     onMouseLeave={() => hasSub && scheduleCloseDesktopMenu()}
                   >
                     {landingPath ? (
-                      <Link
-                        to={loc(landingPath)}
+                      <BizMenuLink
+                        to={landingPath}
                         className="site-header__nav-link"
                         aria-expanded={hasSub ? subOpen : undefined}
                         aria-haspopup={hasSub ? 'menu' : undefined}
@@ -384,7 +388,7 @@ export function Header() {
                         onClick={closeDesktopMenu}
                       >
                         {sectionLabel}
-                      </Link>
+                      </BizMenuLink>
                     ) : (
                       <span className="site-header__nav-link">{sectionLabel}</span>
                     )}

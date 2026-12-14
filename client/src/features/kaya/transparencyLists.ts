@@ -5,6 +5,7 @@ export type DisclosureFile = { year: number; url: string }
 export type DisclosureItem = {
   id: string
   label: string
+  labelEn: string
   kind: DisclosureKind
   href: string
   files: DisclosureFile[]
@@ -16,9 +17,9 @@ export type ComplianceRow = { dt: string; dd: string }
 const ACRC_URL = 'https://www.acrc.go.kr/'
 
 const DEFAULT_ACTIONS: DisclosureItem[] = [
-  { id: 'publicInterest', label: '공익법인 결산서류 등 공시', kind: 'publicInterest', href: '', files: [] },
-  { id: 'donation', label: '기부금 모금액 및 활용실적 공시', kind: 'donation', href: '', files: [] },
-  { id: 'acrc', label: '공익위반사항 제보', kind: 'link', href: ACRC_URL, files: [] },
+  { id: 'publicInterest', label: '공익법인 결산서류 등 공시', labelEn: '', kind: 'publicInterest', href: '', files: [] },
+  { id: 'donation', label: '기부금 모금액 및 활용실적 공시', labelEn: '', kind: 'donation', href: '', files: [] },
+  { id: 'acrc', label: '공익위반사항 제보', labelEn: '', kind: 'link', href: ACRC_URL, files: [] },
 ]
 
 const DEFAULT_PRINCIPLES: TextPair[] = [
@@ -95,6 +96,7 @@ export function disclosureItems(fields: Record<string, string>): DisclosureItem[
             {
               id: id || `action-${kind}`,
               label: typeof (row as { label?: unknown }).label === 'string' ? (row as { label: string }).label : '',
+              labelEn: typeof (row as { labelEn?: unknown }).labelEn === 'string' ? (row as { labelEn: string }).labelEn : '',
               kind,
               href: typeof (row as { href?: unknown }).href === 'string' ? (row as { href: string }).href : '',
               files: asFiles((row as { files?: unknown }).files),
@@ -121,6 +123,7 @@ export function disclosurePatch(items: DisclosureItem[]): Record<string, string>
       items.slice(0, 8).map((item) => ({
         id: item.id,
         label: item.label,
+        labelEn: item.labelEn,
         kind: item.kind,
         href: item.kind === 'link' ? item.href : '',
         files: item.kind === 'files' ? item.files : [],
@@ -201,5 +204,5 @@ export function compliancePatch(items: ComplianceRow[]): Record<string, string> 
 
 export function newDisclosureItem(): DisclosureItem {
   const id = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now())
-  return { id: `action-${id}`, label: '', kind: 'files', href: '', files: [] }
+  return { id: `action-${id}`, label: '', labelEn: '', kind: 'files', href: '', files: [] }
 }

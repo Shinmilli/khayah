@@ -1,4 +1,7 @@
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
+import { BizMenuLink } from '../features/biz/BizMenuLink'
+import { publishedMenuLabel, withMenuHrefs } from '../features/biz/bizMenu'
+import { useBizSupport } from '../features/biz/useBizSupport'
 import { filterNavLinks, NAV_MENU_COLUMNS, type NavMenuLinkDef } from '../features/nav/navVisibilityTypes'
 import { useNavVisibility } from '../features/nav/useNavVisibility'
 import { useLocale } from '../i18n/LocaleContext'
@@ -27,13 +30,14 @@ function sectionLinks(): NavMenuLinkDef[] {
 
 export function BusinessSectionNav() {
   const { pathname } = useLocation()
-  const { localize, locale, messages } = useLocale()
+  const { locale, messages } = useLocale()
   const visibility = useNavVisibility()
+  const biz = useBizSupport()
   const { pathnameWithoutLocale } = splitLocalePath(pathname)
   const path = pathnameWithoutLocale.replace(/\/+$/, '') || '/'
   if (!path.startsWith('/business')) return null
 
-  const sections = filterNavLinks(sectionLinks(), visibility)
+  const sections = withMenuHrefs(filterNavLinks(sectionLinks(), visibility), biz?.menu)
   const current =
     [...sections].reverse().find((section) => path === section.to || path.startsWith(`${section.to}/`)) ??
     sections[0]
@@ -47,7 +51,7 @@ export function BusinessSectionNav() {
   const labelFor = (key: NavLinkKey, isIntro: boolean) => {
     const intro = locale === 'en' ? INTRO_LABEL_EN[key] : INTRO_LABEL[key]
     if (isIntro && intro) return intro
-    return messages.nav.links[key]
+    return publishedMenuLabel(biz?.menu, key, locale, messages.nav.links[key])
   }
 
   return (
@@ -57,14 +61,14 @@ export function BusinessSectionNav() {
             {sections.map((section) => {
               const active = section.key === current.key
               return (
-                <Link
+                <BizMenuLink
                   key={section.key}
-                  to={localize(section.to)}
+                  to={section.to}
                   className={`biz-nav__link${active ? ' is-on' : ''}`}
                   aria-current={active ? 'page' : undefined}
                 >
-                  {messages.nav.links[section.key]}
-                </Link>
+                  {publishedMenuLabel(biz?.menu, section.key, locale, messages.nav.links[section.key])}
+                </BizMenuLink>
               )
             })}
           </nav>
@@ -75,14 +79,14 @@ export function BusinessSectionNav() {
               const activeItem = [...sub].reverse().find((entry) => path === entry.to || path.startsWith(`${entry.to}/`))
               const active = activeItem?.to === item.to
               return (
-                <Link
+                <BizMenuLink
                   key={item.key}
-                  to={localize(item.to)}
+                  to={item.to}
                   className={`biz-subnav__link${active ? ' is-on' : ''}`}
                   aria-current={active ? 'page' : undefined}
                 >
                   {labelFor(item.key, index === 0)}
-                </Link>
+                </BizMenuLink>
               )
             })}
           </nav>

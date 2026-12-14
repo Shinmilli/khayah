@@ -38,6 +38,7 @@ import { PageBlocks } from '../features/biz/PageBlocks'
 import { OverseasEducationPrograms } from '../features/projects/OverseasEducationPrograms'
 import { KayaBoundHtml } from '../features/kaya/KayaBoundHtml'
 import { BizBoundHtml } from '../features/biz/BizBoundHtml'
+import { hubMenuTitle } from '../features/biz/bizMenu'
 import { useBizSupport } from '../features/biz/useBizSupport'
 
 function storyCtaForPathKey(
@@ -163,13 +164,14 @@ function PageByPathInner({ kindHint }: { kindHint: string }) {
     }
   }, [slug, staticPage, isPostPath, postSlug, isNewsArchive, isInquiry, isHistory])
 
+  const menuTitle = hubMenuTitle(biz?.menu, pathKey, locale)
   const title = isInquiry
     ? null
-    : (staticPage?.title ?? apiPage?.title ?? (post && 'title' in post ? post.title : null) ?? null)
+    : (menuTitle || staticPage?.title || apiPage?.title || (post && 'title' in post ? post.title : null) || null)
   useEffect(() => {
-    if (title) document.title = messages.pages.documentTitle(locale === 'en' ? draftEnOr(title) : title)
+    if (title) document.title = messages.pages.documentTitle(menuTitle || (locale === 'en' ? draftEnOr(title) : title))
     return () => { document.title = messages.pages.defaultTitle }
-  }, [title, messages.pages, locale])
+  }, [title, menuTitle, messages.pages, locale])
 
   useEffect(() => {
     if (!hashId) return
@@ -303,7 +305,8 @@ function PageByPathInner({ kindHint }: { kindHint: string }) {
                   ? biz.fields['aca.heroTitle'].trim()
                   : pathKey === PATH.businessSocialComfort && biz?.fields['cnc.heroTitle']?.trim()
                     ? biz.fields['cnc.heroTitle'].trim()
-                    : staticPage.title
+                    : menuTitle || staticPage.title
+              if (menuTitle && heroTitle === menuTitle) return menuTitle
               return locale === 'en' ? draftEnOr(heroTitle) : heroTitle
             })()}
             backgroundImageUrl={

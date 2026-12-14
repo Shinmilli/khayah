@@ -1,8 +1,12 @@
 import { useState } from 'react'
 import { adminLocaleValue } from '../adminLocaleCopy'
 import { AdminMediaUpload } from '../components/AdminMediaUpload'
+import { KO_ORG_CHART } from '../../content/fieldText'
 import type { KayaMember, KayaPagesDocument } from '../../kaya/kayaPagesTypes'
 import { breaksToHtml, plainTextFromBreaks } from '../../../utils/lineBreaks'
+
+const ORG_ALT_EN =
+  'KHAYAH organization chart: International Development, External Affairs & PR, and Management Support, with the Board of Directors and the Advisory Committee on either side.'
 
 const ROLES = ['이사', '상임이사', '감사', '전문위원'] as const
 
@@ -58,6 +62,30 @@ export function AdminOrgPanel({
   const visible = ordered.filter((row) => filter === 'all' || row.group === filter)
   const selected = ordered.find((row) => row.id === selectedId) ?? visible[0] ?? null
   const standing = selected ? !selected.termStart && !selected.termEnd : true
+  const fields = doc.fields
+  const imageSplit = !('org.image.en' in fields) && Boolean(fields['org.image']) && fields['org.image'] !== KO_ORG_CHART
+  const imageUrl =
+    locale === 'en'
+      ? 'org.image.en' in fields
+        ? fields['org.image.en'] ?? ''
+        : imageSplit
+          ? fields['org.image'] ?? ''
+          : ''
+      : 'org.image.en' in fields
+        ? fields['org.image'] ?? ''
+        : imageSplit
+          ? KO_ORG_CHART
+          : fields['org.image'] || KO_ORG_CHART
+  const altValue = locale === 'en' ? fields['org.imageAlt.en'] ?? ORG_ALT_EN : fields['org.imageAlt'] ?? ''
+
+  const setOrgImage = (url: string) => {
+    if (imageSplit) {
+      setField('org.image.en', locale === 'en' ? url : fields['org.image'] ?? '')
+      setField('org.image', locale === 'en' ? KO_ORG_CHART : url)
+      return
+    }
+    setField(locale === 'en' ? 'org.image.en' : 'org.image', url)
+  }
 
   const setMember = (id: string, partial: Partial<KayaMember>) => {
     setDoc({ ...doc, members: doc.members.map((row) => (row.id === id ? { ...row, ...partial } : row)) })
@@ -131,20 +159,24 @@ export function AdminOrgPanel({
         </div>
         <div className="admin-section-images">
           <AdminMediaUpload
-            label="조직도 이미지 올리기 (PC · 모바일)"
+            label={locale === 'en' ? '영문 조직도 이미지 올리기 (PC · 모바일)' : '국문 조직도 이미지 올리기 (PC · 모바일)'}
             variant="image"
             layout="slot"
-            slotTitle="조직도 이미지 올리기 (PC · 모바일)"
+            slotTitle={locale === 'en' ? '영문 조직도 이미지' : '국문 조직도 이미지'}
             slotRatio="권장 가로 1200px 이상 · JPG/PNG"
-            value={doc.fields['org.image'] || null}
-            onChange={(url) => setField('org.image', url ?? '')}
+            value={imageUrl || null}
+            onChange={(url) => setOrgImage(url ?? '')}
           />
-          {doc.fields['org.image'] ? <p className="admin-org__current">현재: {fileLabel(doc.fields['org.image'])}</p> : null}
+          {imageUrl ? <p className="admin-org__current">현재: {fileLabel(imageUrl)}</p> : null}
           <label className="admin-field admin-field--full">
             <span className="admin-field__label">대체 텍스트 (검색·접근성용)</span>
-            <input className="admin-input" value={doc.fields['org.imageAlt'] ?? ''} onChange={(e) => setField('org.imageAlt', e.target.value)} />
+            <input
+              className="admin-input"
+              value={altValue}
+              onChange={(e) => setField(locale === 'en' ? 'org.imageAlt.en' : 'org.imageAlt', e.target.value)}
+            />
           </label>
-          <p className="admin-org__note">제목·설명은 글자로 입력, 도식(원)은 이미지 한 장으로 교체. 부서명이 바뀌면 이미지만 새로 올리면 됨</p>
+          <p className="admin-org__note">조직도 이미지는 국문과 영문을 따로 저장합니다. 국문 칸에는 시안의 한국어 도식이 들어가 있습니다. 영문 칸을 바꿔도 국문 도식은 그대로입니다.</p>
         </div>
       </section>
 

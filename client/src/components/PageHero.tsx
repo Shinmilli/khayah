@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { pageHeroBlurForUrl } from '../constants/pageHeroImages'
+import { publishedMenuLabel } from '../features/biz/bizMenu'
+import { useBizSupport } from '../features/biz/useBizSupport'
 import { splitLocalePath } from '../i18n/locale'
 import { useLocale } from '../i18n/LocaleContext'
 import type { Messages } from '../i18n/messages/ko'
@@ -51,8 +53,13 @@ function labelForProjectFilter(seg: string, messages: Messages): string | null {
   }
 }
 
-function labelForSlug(seg: string, messages: Messages): string {
+function labelForSlug(
+  seg: string,
+  messages: Messages,
+  menuName?: (key: string, fallback: string) => string,
+): string {
   const { nav } = messages
+  const named = (key: string, fallback: string) => menuName?.(key, fallback) ?? fallback
   switch (seg) {
     case 'news':
       return nav.top.news
@@ -84,11 +91,11 @@ function labelForSlug(seg: string, messages: Messages): string {
     case 'business':
       return nav.top.business
     case 'domestic':
-      return nav.links.domestic
+      return named('domestic', nav.links.domestic)
     case 'overseas':
-      return nav.links.overseas
+      return named('overseas', nav.links.overseas)
     case 'advocacy':
-      return nav.links.advocacy
+      return named('advocacy', nav.links.advocacy)
     case 'projects':
       return nav.links.projects
     case 'education':
@@ -100,7 +107,7 @@ function labelForSlug(seg: string, messages: Messages): string {
       return nav.links.researchEducation
     case 'social':
     case 'social-business':
-      return nav.links.researchSocial
+      return named('researchSocial', nav.links.researchSocial)
     case 'academy':
       return nav.links.socialAcademy
     case 'color-and-comfort':
@@ -131,6 +138,7 @@ function buildCrumbs(
   pathname: string,
   messages: Messages,
   localize: (path: string) => string,
+  menuName?: (key: string, fallback: string) => string,
 ): Array<{ label: string; to: string }> {
   const { pathnameWithoutLocale } = splitLocalePath(pathname)
   const trimmed = pathnameWithoutLocale.replace(/^\/+|\/+$/g, '')
@@ -254,7 +262,9 @@ function buildCrumbs(
   if (parts[0] === '국내사업' || parts[0] === '해외사업') {
     const businessHub = L(`/${PATH.businessDomestic}`)
     const rootLabel =
-      parts[0] === '국내사업' ? messages.nav.links.domestic : messages.nav.links.overseas
+      parts[0] === '국내사업'
+        ? (menuName?.('domestic', messages.nav.links.domestic) ?? messages.nav.links.domestic)
+        : (menuName?.('overseas', messages.nav.links.overseas) ?? messages.nav.links.overseas)
     const crumbs: Array<{ label: string; to: string }> = [
       { label: messages.nav.top.business, to: businessHub },
       { label: rootLabel, to: L(encodePathSegments([parts[0]])) },
@@ -288,7 +298,7 @@ function buildCrumbs(
     ]
     if (parts[1]) {
       crumbs.push({
-        label: labelForSlug(parts[1], messages),
+        label: labelForSlug(parts[1], messages, menuName),
         to: L(encodePathSegments(parts.slice(0, 2))),
       })
     }
@@ -304,7 +314,7 @@ function buildCrumbs(
     ]
     for (let i = 1; i < parts.length; i++) {
       crumbs.push({
-        label: labelForSlug(parts[i], messages),
+        label: labelForSlug(parts[i], messages, menuName),
         to: L(encodePathSegments(parts.slice(0, i + 1))),
       })
     }
@@ -320,7 +330,7 @@ function buildCrumbs(
       const projectRegionLabel =
         parts[1] === 'projects' && i === 2 ? labelForProjectFilter(seg, messages) : null
       crumbs.push({
-        label: projectRegionLabel ?? labelForSlug(seg, messages),
+        label: projectRegionLabel ?? labelForSlug(seg, messages, menuName),
         to: L(encodePathSegments(parts.slice(0, i + 1))),
       })
     }
@@ -333,7 +343,7 @@ function buildCrumbs(
     ]
     for (let i = 1; i < parts.length; i++) {
       crumbs.push({
-        label: labelForSlug(parts[i], messages),
+        label: labelForSlug(parts[i], messages, menuName),
         to: L(encodePathSegments(parts.slice(0, i + 1))),
       })
     }
@@ -344,7 +354,7 @@ function buildCrumbs(
   let acc = ''
   for (const label of parts) {
     acc += `/${encodeURIComponent(label)}`
-    crumbs.push({ label: labelForSlug(label, messages), to: L(acc) })
+    crumbs.push({ label: labelForSlug(label, messages, menuName), to: L(acc) })
   }
   return crumbs
 }
@@ -415,14 +425,16 @@ export function PageHero({
   eyebrow,
 }: PageHeroProps) {
   const location = useLocation()
-  const { localize, messages } = useLocale()
+  const { localize, locale, messages } = useLocale()
+  const biz = useBizSupport()
+  const menuName = (key: string, fallback: string) => publishedMenuLabel(biz?.menu, key, locale, fallback)
   const crumbs =
     crumbsProp && crumbsProp.length > 0
       ? crumbsProp.map((c) => ({
           ...c,
           to: c.to.startsWith('http') ? c.to : localize(c.to),
         }))
-      : buildCrumbs(location.pathname, messages, localize)
+      : buildCrumbs(location.pathname, messages, localize, menuName)
 
   // 경로 키가 제목으로 남은 경우(예: business/domestic) → 브레드크럼 라벨로 보정
   const displayTitle =

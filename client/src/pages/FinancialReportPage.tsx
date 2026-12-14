@@ -13,7 +13,7 @@ import { useLocale } from '../i18n/LocaleContext'
 import { useKayaPages } from '../features/kaya/useKayaPages'
 import { donateHref, useBizSupport } from '../features/biz/useBizSupport'
 import { pdfOpenHref } from '../utils/pdfAttachments'
-import { complianceItems, disclosureItems, principleItems } from '../features/kaya/transparencyLists'
+import { complianceItems, disclosureItems, principleItems, type DisclosureItem } from '../features/kaya/transparencyLists'
 import { transSectionOrder } from '../features/kaya/kayaSectionOrder'
 import { toCloudinaryWebpUrl } from '../utils/cloudinaryWebp'
 import { normalizeHref } from '../utils/hrefs'
@@ -123,6 +123,8 @@ export function FinancialReportPage() {
   const biz = useBizSupport()
   const kayaFields = fieldsForLocale(kaya?.fields ?? {}, locale)
   const show = (value: string) => (locale === 'en' ? draftEnOr(value) : value)
+  const actionLabel = (item: DisclosureItem) =>
+    locale === 'en' ? item.labelEn.trim() || draftEnOr(item.label) : item.label
   const ko = (key: string, fallback: string) => show(kayaFields[key]?.trim() || fallback)
   const fr = messages.pages.financialReport
   const nav = messages.nav
@@ -360,14 +362,16 @@ export function FinancialReportPage() {
     <div className="fr-disclose">
       <p>DISCLOSURE · 공시 자료</p>
       {disclosureItems(kayaFields)
-        .filter((item) => item.label.trim() && (item.kind !== 'link' || item.href.trim()))
+        .filter((item) => actionLabel(item).trim() && (item.kind !== 'link' || item.href.trim()))
         .map((item, index) => {
           const no = String(index + 1).padStart(2, '0')
+          const name = actionLabel(item)
+          const customEn = locale === 'en' && Boolean(item.labelEn.trim())
           if (item.kind === 'link') {
             return (
               <a key={item.id} className="fr-disclose__row" href={normalizeHref(item.href)} target="_blank" rel="noopener noreferrer">
                 <span>{no}</span>
-                <span>{show(item.label)}</span>
+                <span>{name}</span>
                 <span aria-hidden="true">→</span>
               </a>
             )
@@ -384,14 +388,14 @@ export function FinancialReportPage() {
               type="button"
               className="fr-disclose__row"
               onClick={() =>
-                openYearPdf(url, `${report.year}년 ${item.label}.pdf`, {
-                  title: show(`${item.label} PDF`),
-                  body: show(`${report.year}년 ${item.label} PDF가 없습니다.`),
+                openYearPdf(url, `${report.year}년 ${name}.pdf`, {
+                  title: customEn ? `${name} PDF` : show(`${item.label} PDF`),
+                  body: customEn ? `No ${report.year} PDF for ${name}.` : show(`${report.year}년 ${item.label} PDF가 없습니다.`),
                 })
               }
             >
               <span>{no}</span>
-              <span>{show(item.label)}</span>
+              <span>{name}</span>
               <span>PDF</span>
             </button>
           )
