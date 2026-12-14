@@ -1,7 +1,7 @@
 import { draftEnOr } from '../../i18n/draftEn'
 import type { AdminEditLocale } from './components/AdminLocaleTabs'
 
-const STRUCTURAL = /(?:photo|image|src|href|url|logo|icon|mode|align|side|order|bg|band|size|color)$/i
+const STRUCTURAL = /(?:photo|image|src|href|url|logo|icon|json|mode|align|side|order|bg|band|size|color)$/i
 
 export function isStructuralField(key: string): boolean {
   return (

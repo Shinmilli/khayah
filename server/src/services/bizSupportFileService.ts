@@ -95,6 +95,15 @@ function text(v: unknown, fallback: string, max = 4000): string {
   return typeof v === 'string' ? v.trim().slice(0, max) : fallback
 }
 
+function sharedAssetKey(key: string): boolean {
+  return /(?:photo|image|src|href|url|logo|icon|json)$/i.test(key)
+}
+
+function sharedAssetValue(value: string): boolean {
+  const trimmed = value.trim()
+  return /<table[\s>]/i.test(trimmed) || trimmed.startsWith('[') || trimmed.startsWith('{')
+}
+
 function flag(v: unknown, fallback: boolean): boolean {
   return typeof v === 'boolean' ? v : fallback
 }
@@ -633,7 +642,10 @@ function normalize(body: unknown): BizSupportDocument {
   for (const key of Object.keys(FIELDS)) {
     fields[key] = text(incoming[key], FIELDS[key])
     const enKey = `${key}.en`
-    if (Object.prototype.hasOwnProperty.call(incoming, enKey)) fields[enKey] = text(incoming[enKey], '', 8000)
+    if (Object.prototype.hasOwnProperty.call(incoming, enKey) && !sharedAssetKey(key)) {
+      const en = text(incoming[enKey], '', 8000)
+      if (!sharedAssetValue(fields[key] ?? '') && !sharedAssetValue(en)) fields[enKey] = en
+    }
   }
   if (!String(incoming['method.receipt.1.title'] ?? '').trim() && String(incoming['method.receiptCard'] ?? '').trim()) {
     fields['method.receipt.1.title'] = text(incoming['method.receiptCard'], FIELDS['method.receipt.1.title'])

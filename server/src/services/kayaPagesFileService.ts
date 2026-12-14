@@ -33,6 +33,15 @@ function text(v: unknown, fallback: string, max = 4000): string {
   return typeof v === 'string' ? v.trim().slice(0, max) : fallback
 }
 
+function sharedAssetKey(key: string): boolean {
+  return /(?:photo|image|src|href|url|logo|icon|json)$/i.test(key)
+}
+
+function sharedAssetValue(value: string): boolean {
+  const trimmed = value.trim()
+  return /<table[\s>]/i.test(trimmed) || trimmed.startsWith('[') || trimmed.startsWith('{')
+}
+
 const LONG_FIELDS = new Set(['trans.actionsJson', 'trans.principlesJson', 'trans.complianceJson'])
 
 function flag(v: unknown, fallback: boolean): boolean {
@@ -254,7 +263,10 @@ function normalize(body: unknown): KayaPagesDocument {
     const max = LONG_FIELDS.has(key) ? 20000 : 4000
     fields[key] = text(incoming[key], DEFAULT_FIELDS[key], max)
     const enKey = `${key}.en`
-    if (Object.prototype.hasOwnProperty.call(incoming, enKey)) fields[enKey] = text(incoming[enKey], '', max)
+    if (Object.prototype.hasOwnProperty.call(incoming, enKey) && !sharedAssetKey(key)) {
+      const en = text(incoming[enKey], '', max)
+      if (!sharedAssetValue(fields[key] ?? '') && !sharedAssetValue(en)) fields[enKey] = en
+    }
   }
   const rows = Array.isArray(body.members) ? body.members : base.members
   const members = rows.slice(0, 80).map((row, i) => {

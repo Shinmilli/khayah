@@ -450,11 +450,11 @@ export function AdminSiteCommonPage() {
           <AdminMediaUpload
             label="로고 이미지"
             variant="image"
-            value={(editLocale === 'en' ? doc.logo.imageEn : doc.logo.imageKo) || null}
+            value={doc.logo.imageKo || doc.logo.imageEn || null}
             onChange={(url) =>
               patch({
                 ...doc,
-                logo: editLocale === 'en' ? { ...doc.logo, imageEn: url ?? '' } : { ...doc.logo, imageKo: url ?? '' },
+                logo: { ...doc.logo, imageKo: url ?? '', imageEn: url ?? '' },
               })
             }
           />

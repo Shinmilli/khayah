@@ -48,6 +48,15 @@ const TABS: Array<{ id: TabId; label: string; title: string }> = [
   { id: 'research', label: '연구사업 진행사업', title: '연구사업 관리' },
 ]
 
+const TAB_EN: Record<TabId, { label: string; title: string }> = {
+  sets: { label: 'Active Programs (Korea, global, research)', title: 'Active Programs' },
+  domestic: { label: 'Active Domestic Programs', title: 'Active Domestic Programs' },
+  overseas: { label: 'Active Global Programs', title: 'Global Programs' },
+  education: { label: 'Active Global Education Programs', title: 'Global Education' },
+  volunteer: { label: 'Active Volunteer Programs', title: 'Global Volunteers' },
+  research: { label: 'Active Research Programs', title: 'Research Programs' },
+}
+
 const PAGE_KIND: Record<ProjectPageKey, ProjectListKind> = {
   domestic: 'domestic',
   overseas: 'overseas',
@@ -62,6 +71,14 @@ const PAGE_LIST_NOTE: Record<ProjectPageKey, string> = {
   education: '진행사업 관리에서 입력 · 이 페이지는 카테고리 = 해외 · 분야 = 교육',
   volunteer: '진행사업 관리에서 입력 · 이 페이지는 카테고리 = 해외 · 분야 = 해외봉사단',
   research: '진행사업 관리에서 입력 · 이 페이지는 카테고리 = 연구',
+}
+
+const PAGE_LIST_NOTE_EN: Record<ProjectPageKey, string> = {
+  domestic: 'Entered in Active Programs · this page is category = Korea',
+  overseas: 'Entered in Active Programs · this page is category = Overseas (field buttons: All, Education, Global Volunteers, Emergency Relief)',
+  education: 'Entered in Active Programs · this page is category = Overseas · field = Education',
+  volunteer: 'Entered in Active Programs · this page is category = Overseas · field = Global Volunteers',
+  research: 'Entered in Active Programs · this page is category = Research',
 }
 
 function OnOff({ enabled, onChange, label }: { enabled: boolean; onChange: (next: boolean) => void; label: string }) {
@@ -229,8 +246,8 @@ export function AdminProjectSetsPage() {
     <div className="admin-page biz-mock">
       <div className="admin-page__head">
         <div>
-          <p className="admin-page__desc">사업 › {TABS.find((item) => item.id === tab)?.label}</p>
-          <h1 className="admin-page__title">{TABS.find((item) => item.id === tab)?.title}</h1>
+          <p className="admin-page__desc">{editLocale === 'en' ? 'Programs' : '사업'} › {(editLocale === 'en' ? TAB_EN[tab] : TABS.find((item) => item.id === tab))?.label}</p>
+          <h1 className="admin-page__title">{(editLocale === 'en' ? TAB_EN[tab] : TABS.find((item) => item.id === tab))?.title}</h1>
         </div>
         <div className="admin-page__actions">
           <AdminLocaleTabs value={editLocale} onChange={setEditLocale} />
@@ -545,7 +562,7 @@ function PageTab({
     {ranked.map((row) => sections[row.id])}
     {pageKey === 'education' ? <EducationAxisEditor header={header} onChange={onChange} start={ranked.length} locale={locale} /> : null}
     <section className="admin-panel">
-      <BizHead title={bizTitle(ranked.length + axisCount, '진행사업 목록')} note={PAGE_LIST_NOTE[pageKey]}>
+      <BizHead title={bizTitle(ranked.length + axisCount, locale === 'en' ? 'Active Programs' : '진행사업 목록')} note={locale === 'en' ? PAGE_LIST_NOTE_EN[pageKey] : PAGE_LIST_NOTE[pageKey]}>
         <a className="biz-link" href="/admin/app/projects?tab=sets">진행사업 관리로 이동 →</a>
       </BizHead>
       <>

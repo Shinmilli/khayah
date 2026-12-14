@@ -309,6 +309,19 @@ export const BUSINESS_EN: Record<string, string> = {
   '각 사업의 진행 내용과 성과는 진행사업 페이지에서 볼 수 있습니다.':
     'Progress and results for each program are on the Active Programs pages.',
   '국내 진행사업': 'Active Domestic Programs',
+  '배움과 실천으로 여는 청소년·청년의 내일':
+    'A Future for Youth and Young Adults, Opened through Learning and Practice',
+  '청소년·청년의 내일': 'A Future for Youth and Young Adults',
+  '카야의 국내사업은 청소년·청년의 진로와 미래역량 교육입니다.':
+    'KHAYAH’s programs in Korea are career and future-skills education for youth and young adults.',
+  '국내 청년 대상 Life Design 교육과 개발도상국 청소년 초청 캠프를 운영합니다.':
+    'We run Life Design education for young people in Korea and invitation camps for youth from developing countries.',
+  '카야 설립, 국내 교육사업 시작': 'KHAYAH founded, and education programs in Korea began',
+  'Life Design 워크숍 참여자의 진로 탐색 의지 향상':
+    'Growth in career-exploration motivation among Life Design workshop participants',
+  '국내 청년 워크숍 사후 설문': 'Post-workshop survey of youth in Korea',
+  '청년 해외봉사단 선발·교육·파견': 'Selection, training, and dispatch of the youth volunteer corps',
+  '2024~2026, 6개국': '2024–2026, 6 countries',
   '해외 진행사업': 'Active Global Programs',
   '해외 교육 진행사업': 'Active Global Education Programs',
   '해외봉사단 진행사업': 'Active Volunteer Programs',

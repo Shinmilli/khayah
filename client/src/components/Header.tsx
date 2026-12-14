@@ -220,7 +220,7 @@ export function Header() {
     return () => window.clearInterval(timer)
   }, [rotateSlogan, intervalSec, slogans.join('\n')])
   const sloganText = slogans[sloganIndex % Math.max(slogans.length, 1)] ?? ''
-  const logoSrc = locale === 'ko' ? site?.logo.imageKo || LOGO_SRC : site?.logo.imageEn || LOGO_SRC
+  const logoSrc = site?.logo.imageKo || site?.logo.imageEn || LOGO_SRC
   const headerDonateLabel =
     locale === 'ko'
       ? biz?.donate.menuLabel?.trim() || site?.headerDonate.labelKo || messages.home.hero.donate
