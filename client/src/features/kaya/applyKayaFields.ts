@@ -9,10 +9,11 @@ function esc(value: string): string {
 }
 
 const BADGE_EN: Record<string, string> = {
+  대표이사: 'Representative Director',
   이사: 'Board Member',
   상임이사: 'Executive Director',
   감사: 'Auditor',
-  전문위원: 'Advisor',
+  전문위원: 'Professional Advisor',
 }
 
 function memberCell(row: KayaMember, locale: Locale): string {

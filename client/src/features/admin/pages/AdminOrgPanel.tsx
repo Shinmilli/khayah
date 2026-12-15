@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { adminLocaleValue } from '../adminLocaleCopy'
+import { commitLocaleEdit } from '../../../i18n/localeText'
+import { adminLocaleInput, adminLocaleValue } from '../adminLocaleCopy'
 import { AdminMediaUpload } from '../components/AdminMediaUpload'
 import { KO_ORG_CHART } from '../../content/fieldText'
 import type { KayaMember, KayaPagesDocument } from '../../kaya/kayaPagesTypes'
@@ -8,7 +9,20 @@ import { breaksToHtml, plainTextFromBreaks } from '../../../utils/lineBreaks'
 const ORG_ALT_EN =
   'KHAYAH organization chart: International Development, External Affairs & PR, and Management Support, with the Board of Directors and the Advisory Committee on either side.'
 
-const ROLES = ['이사', '상임이사', '감사', '전문위원'] as const
+const ROLES = ['대표이사', '상임이사', '이사', '감사', '전문위원'] as const
+
+const BADGE_EN: Record<string, string> = {
+  대표이사: 'Representative Director',
+  이사: 'Board Member',
+  상임이사: 'Executive Director',
+  감사: 'Auditor',
+  전문위원: 'Professional Advisor',
+}
+
+const GROUP_EN: Record<string, string> = {
+  이사회: 'Board of Directors',
+  전문위원회: 'Professional Advisors',
+}
 
 function newId(): string {
   return `m-${typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID().slice(0, 8) : String(Date.now())}`
@@ -63,6 +77,12 @@ export function AdminOrgPanel({
   const selected = ordered.find((row) => row.id === selectedId) ?? visible[0] ?? null
   const standing = selected ? !selected.termStart && !selected.termEnd : true
   const fields = doc.fields
+  const english = locale === 'en'
+  const localeHtml = (key: string) => (english ? adminLocaleInput('en', fields[key] ?? '', fields[`${key}.en`], key) : fields[key] ?? '')
+  const writeHtml = (key: string, html: string) => {
+    setField(english ? `${key}.en` : key, english ? commitLocaleEdit(html) : html)
+  }
+  const labelOf = (korean: string, map: Record<string, string>) => (english ? map[korean] || adminLocaleValue('en', korean) : korean)
   const imageSplit = !('org.image.en' in fields) && Boolean(fields['org.image']) && fields['org.image'] !== KO_ORG_CHART
   const imageUrl =
     locale === 'en'
@@ -135,16 +155,16 @@ export function AdminOrgPanel({
             <textarea
               className="admin-input"
               rows={2}
-              value={plainFromHtml(doc.fields['org.title'] ?? '')}
-              onChange={(e) => setField('org.title', htmlFromPlain(e.target.value, emphasisFromHtml(doc.fields['org.title'] ?? '')))}
+              value={plainFromHtml(localeHtml('org.title'))}
+              onChange={(e) => writeHtml('org.title', htmlFromPlain(e.target.value, emphasisFromHtml(localeHtml('org.title'))))}
             />
           </label>
           <label className="admin-field">
             <span className="admin-field__label">강조 단어 (와인색)</span>
             <input
               className="admin-input"
-              value={emphasisFromHtml(doc.fields['org.title'] ?? '')}
-              onChange={(e) => setField('org.title', htmlFromPlain(plainFromHtml(doc.fields['org.title'] ?? ''), e.target.value))}
+              value={emphasisFromHtml(localeHtml('org.title'))}
+              onChange={(e) => writeHtml('org.title', htmlFromPlain(plainFromHtml(localeHtml('org.title')), e.target.value))}
             />
           </label>
           <label className="admin-field admin-field--full">
@@ -152,8 +172,8 @@ export function AdminOrgPanel({
             <textarea
               className="admin-input"
               rows={4}
-              value={plainFromHtml(doc.fields['org.lead'] ?? '')}
-              onChange={(e) => setField('org.lead', breaksToHtml(e.target.value))}
+              value={plainFromHtml(localeHtml('org.lead'))}
+              onChange={(e) => writeHtml('org.lead', breaksToHtml(e.target.value))}
             />
           </label>
         </div>
@@ -208,16 +228,16 @@ export function AdminOrgPanel({
               <textarea
                 className="admin-input"
                 rows={2}
-                value={plainFromHtml(doc.fields['org.peopleTitle'] ?? '')}
-                onChange={(e) => setField('org.peopleTitle', htmlFromPlain(e.target.value, emphasisFromHtml(doc.fields['org.peopleTitle'] ?? '')))}
+                value={plainFromHtml(localeHtml('org.peopleTitle'))}
+                onChange={(e) => writeHtml('org.peopleTitle', htmlFromPlain(e.target.value, emphasisFromHtml(localeHtml('org.peopleTitle'))))}
               />
             </label>
             <label className="admin-field">
               <span className="admin-field__label">강조 단어 (와인색)</span>
               <input
                 className="admin-input"
-                value={emphasisFromHtml(doc.fields['org.peopleTitle'] ?? '')}
-                onChange={(e) => setField('org.peopleTitle', htmlFromPlain(plainFromHtml(doc.fields['org.peopleTitle'] ?? ''), e.target.value))}
+                value={emphasisFromHtml(localeHtml('org.peopleTitle'))}
+                onChange={(e) => writeHtml('org.peopleTitle', htmlFromPlain(plainFromHtml(localeHtml('org.peopleTitle')), e.target.value))}
               />
             </label>
           </div>
@@ -250,11 +270,11 @@ export function AdminOrgPanel({
                   >
                     <td className="admin-org__grip" aria-label="드래그해서 순서 변경">⋮⋮</td>
                     <td>
-                      <span className={`admin-org__tag${row.group === '전문위원회' ? ' admin-org__tag--expert' : ''}`}>{locale === 'en' ? adminLocaleValue('en', row.group) : row.group}</span>
+                      <span className={`admin-org__tag${row.group === '전문위원회' ? ' admin-org__tag--expert' : ''}`}>{labelOf(row.group, GROUP_EN)}</span>
                     </td>
-                    <td className="admin-org__name">{locale === 'en' ? adminLocaleValue('en', row.name, row.nameEn) : row.name}</td>
-                    <td>{locale === 'en' ? adminLocaleValue('en', row.badge) : row.badge}</td>
-                    <td className="admin-org__bio">{locale === 'en' ? adminLocaleValue('en', row.role, row.bioEn) : row.role}</td>
+                    <td className="admin-org__name">{english ? adminLocaleValue('en', row.name, row.nameEn) : row.name}</td>
+                    <td>{labelOf(row.badge, BADGE_EN)}</td>
+                    <td className="admin-org__bio">{english ? adminLocaleValue('en', row.role, row.bioEn) : row.role}</td>
                     <td className="admin-org__term">{termText(row)}</td>
                     <td>
                       <label className="admin-onoff">
@@ -285,7 +305,7 @@ export function AdminOrgPanel({
         <section className="admin-panel admin-org__editor">
           <div className="admin-panel__head">
             <h2 className="admin-panel__title">인원 수정</h2>
-            {selected ? <span className={`admin-org__tag${selected.group === '전문위원회' ? ' admin-org__tag--expert' : ''}`}>{selected.group}</span> : null}
+            {selected ? <span className={`admin-org__tag${selected.group === '전문위원회' ? ' admin-org__tag--expert' : ''}`}>{labelOf(selected.group, GROUP_EN)}</span> : null}
           </div>
           {selected ? (
             <div className="admin-org__form">
@@ -296,8 +316,8 @@ export function AdminOrgPanel({
                   value={selected.group}
                   onChange={(e) => setMember(selected.id, { group: e.target.value === '전문위원회' ? '전문위원회' : '이사회' })}
                 >
-                  <option value="이사회">이사회</option>
-                  <option value="전문위원회">전문위원회</option>
+                  <option value="이사회">{labelOf('이사회', GROUP_EN)}</option>
+                  <option value="전문위원회">{labelOf('전문위원회', GROUP_EN)}</option>
                 </select>
               </label>
               <div className="admin-org__pair">
@@ -313,9 +333,9 @@ export function AdminOrgPanel({
               <label className="admin-field">
                 <span className="admin-field__label">직책</span>
                 <select className="admin-input" value={ROLES.includes(selected.badge as (typeof ROLES)[number]) ? selected.badge : ''} onChange={(e) => setMember(selected.id, { badge: e.target.value })}>
-                  {!ROLES.includes(selected.badge as (typeof ROLES)[number]) ? <option value={selected.badge}>{selected.badge || '선택'}</option> : null}
+                  {!ROLES.includes(selected.badge as (typeof ROLES)[number]) ? <option value={selected.badge}>{labelOf(selected.badge, BADGE_EN) || '선택'}</option> : null}
                   {ROLES.map((role) => (
-                    <option key={role} value={role}>{role}</option>
+                    <option key={role} value={role}>{labelOf(role, BADGE_EN)}</option>
                   ))}
                 </select>
               </label>

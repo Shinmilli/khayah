@@ -576,7 +576,7 @@ export const DRAFT_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['이사김경휘전주예수대사회복지학과교수', 'Board Member | Kyoung-hwi Kim / Professor of Social Welfare, Jesus University'],
   ['이사이재혁성남시의료원가정의학과전문의', 'Board Member | Jae-hyuk Lee / Family Medicine Specialist, Seongnam Citizens Medical Center'],
   ['이사이필우법무법인강남변호사', 'Board Member | Pil-woo Lee / Attorney at Law, Law Firm Gangnam'],
-  ['이사최순태카야대표이사', 'Professional Advisor | Soon-tae Choi / Representative, KHAYAH International'],
+  ['이사최순태카야대표이사', 'Representative Director | Soon-tae Choi / Representative, KHAYAH International'],
   ['이사회', 'Board of Directors'],
   ['이사회는조직의주요의사결정과책임있는운영을이끌고', 'Our Board of Directors leads key decisions and ensures responsible governance,'],
   ['이사회승인과결산공시를마친연도별결산자료를기준으로작성되었습니다', 'Based on annual settlement data approved by the Board of Directors and officially disclosed.'],

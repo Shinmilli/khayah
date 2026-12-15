@@ -132,7 +132,7 @@ export function AdminKayaPagesPage() {
       </div>
       {error ? <p className="admin-banner admin-banner--error">{error}</p> : null}
       {draftStatus(unpublished, savedAt, savedMode) ? <p className="admin-panel__foot">{draftStatus(unpublished, savedAt, savedMode)}</p> : null}
-      {tab !== 'org' ? <AdminLocaleEmptyNote locale={editLocale} /> : null}
+      <AdminLocaleEmptyNote locale={editLocale} />
 
       {tab === 'intro' || tab === 'greet' || tab === 'trans' || tab === 'location' ? (
         <AdminKayaSectionForms

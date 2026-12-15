@@ -87,7 +87,7 @@ const EXTRA: Record<string, string> = {
   정의: 'Purpose',
   비전: 'Vision',
   미션: 'Mission',
-  전문위원회: 'Advisory Committee',
+  전문위원회: 'Professional Advisors',
   사업메뉴: 'Programs',
   사업하위메뉴: 'Program menu',
   경기청년기후특사단해외봉사단파견: 'Gyeonggi Youth Climate Envoy',

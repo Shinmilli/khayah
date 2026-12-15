@@ -24,11 +24,20 @@ function plainFromHtml(html: string): string {
     .replace(/&amp;/g, '&')
 }
 
+function translatedPlain(plain: string): string {
+  const whole = draftEnOr(plain)
+  if (!/[가-힣]/.test(whole) || !plain.includes('\n')) return whole
+  return plain
+    .split('\n')
+    .map((line) => draftEnOr(line))
+    .join('\n')
+}
+
 function translateHtml(html: string): string {
   const emphasis = html.match(/<span[^>]*>([^<]*)<\/span>/)
   const className = html.match(/<span[^>]*class="([^"]+)"/)?.[1] ?? ''
   const plain = plainFromHtml(html)
-  const english = draftEnOr(plain)
+  const english = translatedPlain(plain)
   const word = emphasis?.[1]?.trim() ? draftEnOr(emphasis[1]) : ''
   if (!className || !word || !english.includes(word)) return english.replace(/\n/g, '<br />')
   return english

@@ -70,7 +70,7 @@
 }
 
 .kaya-people__group#experts {
-  border-top: 46px solid #2f2b28;
+  border-top: 0;
 }
 
 .kaya-people__group:first-of-type .khayah-board-name span {

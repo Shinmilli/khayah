@@ -150,7 +150,7 @@ export const KHAYAH_ORG_BOARD_MERGED_HTML = `
           <div class="kaya-people__hd">
             <span class="kaya-people__tri" aria-hidden="true"></span>
             <h3 id="khayah-split-experts">전문위원회</h3>
-            <p class="kaya-people__en">ADVISORY COMMITTEE</p>
+            <p class="kaya-people__en">PROFESSIONAL ADVISORS</p>
           </div>
           <div class="kaya-people__vline" aria-hidden="true"></div>
           <div class="kaya-people__rule" aria-hidden="true"></div>
