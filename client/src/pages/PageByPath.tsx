@@ -38,7 +38,7 @@ import { PageBlocks } from '../features/biz/PageBlocks'
 import { OverseasEducationPrograms } from '../features/projects/OverseasEducationPrograms'
 import { KayaBoundHtml } from '../features/kaya/KayaBoundHtml'
 import { BizBoundHtml } from '../features/biz/BizBoundHtml'
-import { hubMenuTitle } from '../features/biz/bizMenu'
+import { hubMenuTitle, menuEyebrow } from '../features/biz/bizMenu'
 import { useBizSupport } from '../features/biz/useBizSupport'
 
 function storyCtaForPathKey(
@@ -350,19 +350,19 @@ function PageByPathInner({ kindHint }: { kindHint: string }) {
  pathKey === PATH.aboutGreeting
                 ? 'MESSAGE'
                 :  pathKey === PATH.businessDomestic
-                  ? 'PROGRAMS IN KOREA'
+                  ? menuEyebrow(biz?.menu, 'domestic', 'PROGRAMS IN KOREA')
                   :  pathKey === PATH.businessDomesticEducation
                     ? 'EDUCATION IN KOREA'
                     :  pathKey === PATH.businessOverseas
-                      ? 'GLOBAL PROGRAMS'
+                      ? menuEyebrow(biz?.menu, 'overseas', 'GLOBAL PROGRAMS')
                       :  pathKey === PATH.businessOverseasEducation
                         ? 'GLOBAL EDUCATION'
                         :  pathKey === PATH.businessOverseasVolunteer
                           ? 'GLOBAL VOLUNTEERS'
                           :  pathKey === PATH.businessAdvocacy
-                            ? 'RESEARCH'
+                            ? menuEyebrow(biz?.menu, 'advocacy', 'RESEARCH')
                             :  pathKey === PATH.businessSocial
-                              ? biz?.fields['soc.heroLabel'] || 'SOCIAL BUSINESS'
+                              ? menuEyebrow(biz?.menu, 'researchSocial', biz?.fields['soc.heroLabel'] || 'SOCIAL BUSINESS')
                               :  pathKey === PATH.businessSocialAcademy
                                 ? biz?.fields['aca.heroLabel'] || 'KHAYAH ACADEMY'
                                 :  pathKey === PATH.businessSocialComfort

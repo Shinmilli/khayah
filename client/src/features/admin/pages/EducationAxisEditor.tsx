@@ -29,8 +29,8 @@ export function EducationAxisEditor({
   start?: number
   locale?: AdminEditLocale
 }) {
-  const show = (value: string) => adminLocaleValue(locale, value)
-  const lock = locale === 'en'
+  const show = (korean: string, englishText?: string) => adminLocaleValue(locale, korean, englishText)
+  const english = locale === 'en'
   const axes = header.axes?.length ? header.axes : DEFAULT_EDUCATION_AXES
   const [open, setOpen] = useState<string | null>(null)
   const commit = (next: EducationAxis[]) => onChange({ ...header, axes: next })
@@ -54,8 +54,8 @@ export function EducationAxisEditor({
         return (
           <section key={`${axis.phrase}-${index}`} className="admin-panel">
             <BizHead
-              title={`${bizMark(start + index)} ${show(axis.title).replace(/\n/g, ' ') || '교육'}`}
-              note={show(axis.phrase) || undefined}
+              title={`${bizMark(start + index)} ${show(axis.title, axis.titleEn).replace(/\n/g, ' ') || '교육'}`}
+              note={show(axis.phrase, axis.phraseEn) || undefined}
               enabled={enabled}
               onUp={() => move(index, -1)}
               onDown={() => move(index, 1)}
@@ -84,15 +84,15 @@ export function EducationAxisEditor({
                 <div className="admin-form-grid">
                   <label className="admin-field">
                     <span className="admin-field__label">영문 라벨</span>
-                    <input className="admin-input" value={show(axis.phrase)} readOnly={lock} onChange={(e) => { if (!lock) patchAxis(index, { phrase: e.target.value }) }} />
+                    <input className="admin-input" value={show(axis.phrase, axis.phraseEn)} onChange={(e) => patchAxis(index, english ? { phraseEn: e.target.value } : { phrase: e.target.value })} />
                   </label>
                   <label className="admin-field admin-field--full">
                     <span className="admin-field__label">제목 (줄바꿈 가능)</span>
-                    <textarea className="admin-input" rows={2} value={show(axis.title)} readOnly={lock} onChange={(e) => { if (!lock) patchAxis(index, { title: e.target.value }) }} />
+                    <textarea className="admin-input" rows={2} value={show(axis.title, axis.titleEn)} onChange={(e) => patchAxis(index, english ? { titleEn: e.target.value } : { title: e.target.value })} />
                   </label>
                   <label className="admin-field admin-field--full">
                     <span className="admin-field__label">설명 (문장마다 줄바꿈)</span>
-                    <textarea className="admin-input" rows={2} value={show(axis.body)} readOnly={lock} onChange={(e) => { if (!lock) patchAxis(index, { body: e.target.value }) }} />
+                    <textarea className="admin-input" rows={2} value={show(axis.body, axis.bodyEn)} onChange={(e) => patchAxis(index, english ? { bodyEn: e.target.value } : { body: e.target.value })} />
                   </label>
                 </div>
                 <p className="admin-field__label">내용 카드 (제목 · 부제 · 설명 · 태그)</p>
@@ -107,7 +107,7 @@ export function EducationAxisEditor({
                       <div key={key} className="biz-bar-block">
                         <div className="biz-bar-row">
                           <button type="button" className="biz-bar" onClick={() => setOpen(open === key ? null : key)}>
-                            {show(card.title) || '제목 없음'}
+                            {show(card.title, card.titleEn) || '제목 없음'}
                           </button>
                           <button type="button" className="biz-x biz-x--inline" aria-label="카드 삭제" onClick={removeCard}>
                             ×
@@ -118,19 +118,19 @@ export function EducationAxisEditor({
                             <div className="admin-form-grid">
                               <label className="admin-field">
                                 <span className="admin-field__label">제목</span>
-                                <input className="admin-input" value={show(card.title)} readOnly={lock} onChange={(e) => { if (!lock) patchAxis(index, { cards: axis.cards.map((item, itemIndex) => (itemIndex === cardIndex ? { ...item, title: e.target.value } : item)) }) }} />
+                                <input className="admin-input" value={show(card.title, card.titleEn)} onChange={(e) => patchAxis(index, { cards: axis.cards.map((item, itemIndex) => (itemIndex === cardIndex ? { ...item, ...(english ? { titleEn: e.target.value } : { title: e.target.value }) } : item)) })} />
                               </label>
                               <label className="admin-field">
                                 <span className="admin-field__label">부제</span>
-                                <input className="admin-input" value={show(card.subtitle)} readOnly={lock} onChange={(e) => { if (!lock) patchAxis(index, { cards: axis.cards.map((item, itemIndex) => (itemIndex === cardIndex ? { ...item, subtitle: e.target.value } : item)) }) }} />
+                                <input className="admin-input" value={show(card.subtitle, card.subtitleEn)} onChange={(e) => patchAxis(index, { cards: axis.cards.map((item, itemIndex) => (itemIndex === cardIndex ? { ...item, ...(english ? { subtitleEn: e.target.value } : { subtitle: e.target.value }) } : item)) })} />
                               </label>
                               <label className="admin-field admin-field--full">
                                 <span className="admin-field__label">설명</span>
-                                <textarea className="admin-input" rows={3} value={show(card.body)} readOnly={lock} onChange={(e) => { if (!lock) patchAxis(index, { cards: axis.cards.map((item, itemIndex) => (itemIndex === cardIndex ? { ...item, body: e.target.value } : item)) }) }} />
+                                <textarea className="admin-input" rows={3} value={show(card.body, card.bodyEn)} onChange={(e) => patchAxis(index, { cards: axis.cards.map((item, itemIndex) => (itemIndex === cardIndex ? { ...item, ...(english ? { bodyEn: e.target.value } : { body: e.target.value }) } : item)) })} />
                               </label>
                               <label className="admin-field">
                                 <span className="admin-field__label">태그</span>
-                                <input className="admin-input" value={show(card.tag)} readOnly={lock} onChange={(e) => { if (!lock) patchAxis(index, { cards: axis.cards.map((item, itemIndex) => (itemIndex === cardIndex ? { ...item, tag: e.target.value } : item)) }) }} />
+                                <input className="admin-input" value={show(card.tag, card.tagEn)} onChange={(e) => patchAxis(index, { cards: axis.cards.map((item, itemIndex) => (itemIndex === cardIndex ? { ...item, ...(english ? { tagEn: e.target.value } : { tag: e.target.value }) } : item)) })} />
                               </label>
                             </div>
                           </div>
@@ -156,7 +156,7 @@ export function EducationAxisEditor({
                       <div key={key} className="biz-bar-block">
                         <div className="biz-bar-row">
                           <button type="button" className="biz-bar" onClick={() => setOpen(open === key ? null : key)}>
-                            {show(item.place) || '사례'}
+                            {show(item.place, item.placeEn) || '사례'}
                           </button>
                           <button type="button" className="biz-x biz-x--inline" aria-label="사례 삭제" onClick={removeCase}>
                             ×
@@ -167,11 +167,11 @@ export function EducationAxisEditor({
                             <div className="admin-form-grid">
                               <label className="admin-field">
                                 <span className="admin-field__label">장소·사업</span>
-                                <input className="admin-input" value={show(item.place)} readOnly={lock} onChange={(e) => { if (!lock) patchAxis(index, { cases: axis.cases.map((row, rowIndex) => (rowIndex === caseIndex ? { ...row, place: e.target.value } : row)) }) }} />
+                                <input className="admin-input" value={show(item.place, item.placeEn)} onChange={(e) => patchAxis(index, { cases: axis.cases.map((row, rowIndex) => (rowIndex === caseIndex ? { ...row, ...(english ? { placeEn: e.target.value } : { place: e.target.value }) } : row)) })} />
                               </label>
                               <label className="admin-field admin-field--full">
                                 <span className="admin-field__label">내용</span>
-                                <textarea className="admin-input" rows={2} value={show(item.body)} readOnly={lock} onChange={(e) => { if (!lock) patchAxis(index, { cases: axis.cases.map((row, rowIndex) => (rowIndex === caseIndex ? { ...row, body: e.target.value } : row)) }) }} />
+                                <textarea className="admin-input" rows={2} value={show(item.body, item.bodyEn)} onChange={(e) => patchAxis(index, { cases: axis.cases.map((row, rowIndex) => (rowIndex === caseIndex ? { ...row, ...(english ? { bodyEn: e.target.value } : { body: e.target.value }) } : row)) })} />
                               </label>
                             </div>
                           </div>
@@ -199,7 +199,7 @@ export function EducationAxisEditor({
                       />
                       <label className="admin-field">
                         <span className="admin-field__label">사진 설명</span>
-                        <input className="admin-input" value={show(photo.alt)} readOnly={lock} onChange={(e) => { if (!lock) patchAxis(index, { photos: photos.map((row, rowIndex) => (rowIndex === photoIndex ? { ...row, alt: e.target.value } : row)) }) }} />
+                        <input className="admin-input" value={show(photo.alt, photo.altEn)} onChange={(e) => patchAxis(index, { photos: photos.map((row, rowIndex) => (rowIndex === photoIndex ? { ...row, ...(english ? { altEn: e.target.value } : { alt: e.target.value }) } : row)) })} />
                       </label>
                     </div>
                   ))}

@@ -4,6 +4,7 @@ import { BusinessSectionNav } from '../components/BusinessSectionNav'
 import { ProjectSetList } from '../components/ProjectSetList'
 import { ProjectListIntro } from '../components/ProjectListIntro'
 import { PageBlocks } from '../features/biz/PageBlocks'
+import { menuEyebrow } from '../features/biz/bizMenu'
 import { useBizSupport } from '../features/biz/useBizSupport'
 import { PageHero } from '../components/PageHero'
 import { Pagination } from '../components/Pagination'
@@ -11,6 +12,7 @@ import { fetchPostsByKindAndRegion } from '../services/api'
 import type { Post } from '../types/post'
 import { paginate } from '../utils/paginate'
 import { draftEnOr } from '../i18n/draftEn'
+import { localeText } from '../i18n/localeText'
 import { useLocale } from '../i18n/LocaleContext'
 import { PATH, PROJECT_SLUG_TO_REGION, canonicalProjectRegion, projectRegionHref } from '../i18n/routes'
 import { pageHeroImageForPath } from '../constants/pageHeroImages'
@@ -60,6 +62,7 @@ export function ProjectsPage({
   const label = (value: string) => (locale === 'en' ? draftEnOr(value).replace(/\s*→\s*$/, '') : value)
   const projectSets = useProjectSets()
   const biz = useBizSupport()
+  const moreKicker = localeText(locale, biz?.otherTitle?.trim() || 'MORE · 다른 사업 보기', biz?.otherTitleEn)
   const pj = messages.pages.projects
   const regionLabels: Record<Region, string> = {
     전체: pj.regions.all,
@@ -173,6 +176,7 @@ projectList === 'overseas-education'
     ? {
         kicker: live.introKicker,
         kickerKo: live.introKickerKo,
+        kickerLineEn: live.introKickerEn,
         title: live.introTitle,
         emphasis: live.emphasis,
         lead: live.lead,
@@ -199,20 +203,17 @@ projectList === 'overseas-education'
             : 'banner'
         }
         eyebrow={
-projectList
-            ? live?.heroLabel ||
-              (projectList === 'domestic'
-                ? 'PROGRAMS IN KOREA'
+          projectList === 'domestic'
+            ? menuEyebrow(biz?.menu, 'domestic', live?.heroLabel || 'PROGRAMS IN KOREA')
+            : projectList === 'overseas'
+              ? menuEyebrow(biz?.menu, 'overseas', live?.heroLabel || 'GLOBAL PROGRAMS')
+              : projectList === 'research'
+                ? menuEyebrow(biz?.menu, 'advocacy', live?.heroLabel || 'RESEARCH')
                 : projectList === 'overseas-education'
-                  ? 'GLOBAL · EDUCATION'
+                  ? live?.heroLabel || 'GLOBAL · EDUCATION'
                   : projectList === 'volunteer'
-                    ? 'GLOBAL · VOLUNTEERS'
-                    : projectList === 'overseas'
-                      ? 'GLOBAL PROGRAMS'
-                      : projectList === 'research'
-                        ? 'RESEARCH'
-                        : undefined)
-            : undefined
+                    ? live?.heroLabel || 'GLOBAL · VOLUNTEERS'
+                    : undefined
         }
         showScrollHint={
           !(
@@ -259,7 +260,7 @@ projectList
       {projectList === 'research' ? (
         <section className="dom-more dom-more--after">
           <div className="dom-wrap">
-            <p className="dom-kicker">{label('MORE · 다른 사업 보기')}</p>
+            <p className="dom-kicker">{moreKicker}</p>
             <div className="dom-more__row">
               <Link className="dom-go" to={localize('/business/domestic')}>
                 {label('국내사업')}
@@ -286,7 +287,7 @@ projectList
       {projectList === 'overseas' ? (
         <section className="dom-more dom-more--after">
           <div className="dom-wrap">
-            <p className="dom-kicker">{label('MORE · 다른 사업 보기')}</p>
+            <p className="dom-kicker">{moreKicker}</p>
             <div className="dom-more__row">
               <Link className="dom-go" to={localize('/business/domestic')}>
                 {label('국내사업')}
@@ -313,7 +314,7 @@ projectList
       {projectList === 'volunteer' ? (
         <section className="dom-more dom-more--after">
           <div className="dom-wrap">
-            <p className="dom-kicker">{label('MORE · 다른 사업 보기')}</p>
+            <p className="dom-kicker">{moreKicker}</p>
             <div className="dom-more__row">
               <Link className="dom-go" to={localize('/business/overseas/education')}>
                 {label('해외 교육')}
@@ -340,7 +341,7 @@ projectList
       {projectList === 'overseas-education' ? (
         <section className="dom-more dom-more--after">
           <div className="dom-wrap">
-            <p className="dom-kicker">{label('MORE · 다른 사업 보기')}</p>
+            <p className="dom-kicker">{moreKicker}</p>
             <div className="dom-more__row">
               <Link className="dom-go" to={localize('/business/overseas/volunteer')}>
                 {label('해외봉사단')}
@@ -367,7 +368,7 @@ projectList
       {projectList === 'domestic' ? (
         <section className="dom-more dom-more--after">
           <div className="dom-wrap">
-            <p className="dom-kicker">{label('MORE · 다른 사업 보기')}</p>
+            <p className="dom-kicker">{moreKicker}</p>
             <div className="dom-more__row">
               <Link className="dom-go" to={localize('/business/overseas')}>
                 {label('해외사업')}

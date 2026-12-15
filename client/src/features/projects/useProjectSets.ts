@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useLocale } from '../../i18n/LocaleContext'
 import { fetchProjectSets } from '../../services/api'
+import { applyEnglishCopy } from './applyEnglishCopy'
 import type { ProjectSetsDocument } from './projectSetTypes'
 
 let cache: ProjectSetsDocument | null = null
@@ -26,6 +28,7 @@ export function resetProjectSetsCache() {
 }
 
 export function useProjectSets(): ProjectSetsDocument | null {
+  const { locale } = useLocale()
   const [doc, setDoc] = useState<ProjectSetsDocument | null>(cache)
   useEffect(() => {
     let cancelled = false
@@ -40,5 +43,5 @@ export function useProjectSets(): ProjectSetsDocument | null {
       cancelled = true
     }
   }, [])
-  return doc
+  return useMemo(() => (doc && locale === 'en' ? applyEnglishCopy(doc) : doc), [doc, locale])
 }

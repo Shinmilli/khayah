@@ -67,6 +67,7 @@ export function publicSetsFor(doc: ProjectSetsDocument, kind: ProjectListKind): 
   heroLabel: string
   introKicker: string
   introKickerKo: string
+  introKickerEn: string
   introTitle: string
   emphasis: string
   lead: string
@@ -99,6 +100,7 @@ export function publicSetsFor(doc: ProjectSetsDocument, kind: ProjectListKind): 
     heroLabel: page?.heroLabel?.trim() || '',
     introKicker: page?.introKicker?.trim() || '',
     introKickerKo: page?.introKickerKo?.trim() || '',
+    introKickerEn: page?.introKickerEn?.trim() || '',
     introTitle: page?.introTitle?.trim() || '',
     emphasis: page?.emphasis?.trim() || '',
     lead: page?.lead?.trim() || '',

@@ -6,9 +6,12 @@ const DOCUMENT_KEY = 'impact-page'
 export type ImpactSection = { id: string; order: number; enabled: boolean }
 export type ImpactNumber = {
   label: string
+  labelEn?: string
   value: string
   unit: string
+  unitEn?: string
   note: string
+  noteEn?: string
   source?: 'manual' | 'impact'
   impactKey?: string
   enabled?: boolean
@@ -21,11 +24,16 @@ export type ImpactPageDocument = {
   title: string
   kicker: string
   headline: string
+  headlineEn?: string
   message: string
+  messageEn?: string
   sections: ImpactSection[]
   homeTitle: string
+  homeTitleEn?: string
   homeLead: string
+  homeLeadEn?: string
   homeNote: string
+  homeNoteEn?: string
   homePublic?: boolean
   homeNumbers: ImpactNumber[]
   overviewNote: string
@@ -166,9 +174,12 @@ function numbers(value: unknown, fallback: ImpactNumber[]): ImpactNumber[] {
     const row = isPlainObject(source[index]) ? source[index] : {}
     return {
       label: text(row.label, item.label, 80),
+      labelEn: text(row.labelEn, '', 80),
       value: text(row.value, item.value, 40),
       unit: text(row.unit, item.unit, 20),
+      unitEn: text(row.unitEn, '', 20),
       note: text(row.note, item.note, 200),
+      noteEn: text(row.noteEn, '', 200),
       source: row.source === 'impact' ? 'impact' : 'manual',
       impactKey: text(row.impactKey, item.impactKey ?? '', 80),
       enabled: flag(row.enabled, item.enabled !== false),
@@ -213,11 +224,16 @@ export function normalizeImpactPage(body: unknown): ImpactPageDocument {
     title: text(body.title, base.title, 80),
     kicker: text(body.kicker, base.kicker, 40),
     headline: text(body.headline, base.headline, 80),
+    headlineEn: text(body.headlineEn, '', 80),
     message: text(body.message, base.message, 500),
+    messageEn: text(body.messageEn, '', 500),
     sections,
     homeTitle: text(body.homeTitle, base.homeTitle, 80),
+    homeTitleEn: text(body.homeTitleEn, '', 80),
     homeLead: text(body.homeLead, base.homeLead, 200),
+    homeLeadEn: text(body.homeLeadEn, '', 200),
     homeNote: text(body.homeNote, base.homeNote, 80),
+    homeNoteEn: text(body.homeNoteEn, '', 80),
     homePublic: typeof body.homePublic === 'boolean' ? body.homePublic : body.public === true,
     homeNumbers: numbers(body.homeNumbers, base.homeNumbers),
     overviewNote: text(body.overviewNote, base.overviewNote, 200),

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { draftEnOr } from '../../../i18n/draftEn'
+import { preferEnglish } from '../../../i18n/localeText'
 import { useLocale } from '../../../i18n/LocaleContext'
 import { useImpactPage } from '../../impact/useImpactPage'
 
@@ -31,7 +32,7 @@ export function HomeNumbersSection() {
       ...item,
       label: text(en ? item.labelEn : item.label, item.label),
       note: text(en ? item.noteEn : item.note, item.note),
-      unit: en ? draftEnOr(item.unit) : item.unit,
+      unit: en ? preferEnglish(item.unit, item.unitEn) : item.unit,
     }))
     .filter((item) => item.label)
 

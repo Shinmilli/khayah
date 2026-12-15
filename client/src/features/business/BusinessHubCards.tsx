@@ -16,6 +16,7 @@ import {
   type BusinessHubCardPublic,
 } from './businessHubCardsTypes'
 import { isExternalHref, normalizeHref } from '../../utils/hrefs'
+import { localeText } from '../../i18n/localeText'
 
 export function BusinessHubCards({ hub }: { hub: BusinessHub }) {
   const { locale, localize, messages } = useLocale()
@@ -127,7 +128,7 @@ export function BusinessHubCards({ hub }: { hub: BusinessHub }) {
         {others.length > 0 ? (
           <section className="dom-more" aria-label={locale === 'en' ? 'Explore More Programs' : '다른 사업 보기'}>
             <div className="dom-wrap">
-              <p className="dom-kicker">{locale === 'en' ? 'MORE · Explore More Programs' : 'MORE · 다른 사업 보기'}</p>
+              <p className="dom-kicker">{localeText(locale, biz?.otherTitle?.trim() || 'MORE · 다른 사업 보기', biz?.otherTitleEn)}</p>
               <div className="dom-more__row">
                 {others.map((section) => (
                   <BizMenuLink key={section.key} className="dom-go" to={section.to}>

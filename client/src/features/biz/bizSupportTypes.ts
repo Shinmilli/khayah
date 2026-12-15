@@ -39,6 +39,7 @@ export type BizSupportDocument = {
   menu: BizMenuItem[]
   otherBusiness: 'manual' | 'auto'
   otherTitle: string
+  otherTitleEn?: string
   titleLimit: string
   lineLimit: string
   archive: BizArchiveItem[]

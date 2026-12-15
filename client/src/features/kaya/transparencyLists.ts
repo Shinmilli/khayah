@@ -11,8 +11,8 @@ export type DisclosureItem = {
   files: DisclosureFile[]
 }
 
-export type TextPair = { title: string; body: string }
-export type ComplianceRow = { dt: string; dd: string }
+export type TextPair = { title: string; body: string; titleEn?: string; bodyEn?: string }
+export type ComplianceRow = { dt: string; dd: string; dtEn?: string; ddEn?: string }
 
 const ACRC_URL = 'https://www.acrc.go.kr/'
 
@@ -146,7 +146,9 @@ export function principleItems(fields: Record<string, string>): TextPair[] {
         return [
           {
             title: typeof (row as { title?: unknown }).title === 'string' ? (row as { title: string }).title : '',
+            titleEn: typeof (row as { titleEn?: unknown }).titleEn === 'string' ? (row as { titleEn: string }).titleEn : '',
             body: typeof (row as { body?: unknown }).body === 'string' ? (row as { body: string }).body : '',
+            bodyEn: typeof (row as { bodyEn?: unknown }).bodyEn === 'string' ? (row as { bodyEn: string }).bodyEn : '',
           },
         ]
       })
@@ -179,7 +181,9 @@ export function complianceItems(fields: Record<string, string>): ComplianceRow[]
         return [
           {
             dt: typeof (row as { dt?: unknown }).dt === 'string' ? (row as { dt: string }).dt : '',
+            dtEn: typeof (row as { dtEn?: unknown }).dtEn === 'string' ? (row as { dtEn: string }).dtEn : '',
             dd: typeof (row as { dd?: unknown }).dd === 'string' ? (row as { dd: string }).dd : '',
+            ddEn: typeof (row as { ddEn?: unknown }).ddEn === 'string' ? (row as { ddEn: string }).ddEn : '',
           },
         ]
       })

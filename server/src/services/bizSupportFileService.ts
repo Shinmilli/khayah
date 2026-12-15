@@ -41,6 +41,7 @@ export type BizSupportDocument = {
   menu: BizMenuItem[]
   otherBusiness: 'manual' | 'auto'
   otherTitle: string
+  otherTitleEn?: string
   titleLimit: string
   lineLimit: string
   archive: BizArchiveItem[]
@@ -586,6 +587,7 @@ export function defaultBizSupportDocument(): BizSupportDocument {
     menu: MENU.map((row) => ({ ...row })),
     otherBusiness: 'manual',
     otherTitle: 'MORE · 다른 사업 보기',
+    otherTitleEn: '',
     titleLimit: '20자',
     lineLimit: '3줄',
     archive: ARCHIVE.map((row) => ({ ...row })),
@@ -714,6 +716,7 @@ function normalize(body: unknown): BizSupportDocument {
     menu: menu.length ? menu : base.menu.map((row) => ({ ...row })),
     otherBusiness: body.otherBusiness === 'auto' ? 'auto' : 'manual',
     otherTitle: text(body.otherTitle, base.otherTitle, 80),
+    otherTitleEn: text(body.otherTitleEn, '', 80),
     titleLimit: text(body.titleLimit, base.titleLimit, 20),
     lineLimit: text(body.lineLimit, base.lineLimit, 20),
     archive,

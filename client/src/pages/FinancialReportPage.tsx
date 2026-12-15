@@ -9,6 +9,7 @@ import type { FinancialReportsPublicDocument } from '../features/financial-repor
 import { fetchFinancialReports } from '../services/api'
 import { fieldsForLocale } from '../features/content/fieldText'
 import { draftEnOr } from '../i18n/draftEn'
+import { preferEnglish } from '../i18n/localeText'
 import { useLocale } from '../i18n/LocaleContext'
 import { useKayaPages } from '../features/kaya/useKayaPages'
 import { donateHref, useBizSupport } from '../features/biz/useBizSupport'
@@ -122,7 +123,7 @@ export function FinancialReportPage() {
   const kaya = useKayaPages()
   const biz = useBizSupport()
   const kayaFields = fieldsForLocale(kaya?.fields ?? {}, locale)
-  const show = (value: string) => (locale === 'en' ? draftEnOr(value) : value)
+  const show = (value: string, english?: string) => (locale === 'en' ? preferEnglish(value, english) : value)
   const actionLabel = (item: DisclosureItem) =>
     locale === 'en' ? item.labelEn.trim() || draftEnOr(item.label) : item.label
   const ko = (key: string, fallback: string) => show(kayaFields[key]?.trim() || fallback)
@@ -458,12 +459,13 @@ export function FinancialReportPage() {
               </div>
               <div className="fr-principle-grid">
                 {principleItems(kayaFields)
+                  .map((item) => ({ title: show(item.title, item.titleEn), body: show(item.body, item.bodyEn) }))
                   .filter((item) => item.title.trim() || item.body.trim())
                   .map((item, index) => (
                     <article key={`${item.title}-${index}`}>
                       <span>{String(index + 1).padStart(2, '0')}</span>
-                      <h3>{show(item.title)}</h3>
-                      <p>{show(item.body)}</p>
+                      <h3>{item.title}</h3>
+                      <p>{item.body}</p>
                     </article>
                   ))}
               </div>
@@ -480,11 +482,12 @@ export function FinancialReportPage() {
               />
               <dl>
                 {complianceItems(kayaFields)
+                  .map((item) => ({ dt: show(item.dt, item.dtEn), dd: show(item.dd, item.ddEn) }))
                   .filter((item) => item.dt.trim() || item.dd.trim())
                   .map((item, index) => (
                     <div key={`${item.dt}-${index}`}>
-                      <dt>{show(item.dt)}</dt>
-                      <dd>{show(item.dd)}</dd>
+                      <dt>{item.dt}</dt>
+                      <dd>{item.dd}</dd>
                     </div>
                   ))}
               </dl>

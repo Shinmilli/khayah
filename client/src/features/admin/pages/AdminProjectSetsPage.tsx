@@ -335,7 +335,7 @@ export function AdminProjectSetsPage() {
                     <td>{item.year ?? categoryText(editLocale, '연도 미정')}</td>
                     <td>{categoryText(editLocale, item.category)}</td>
                     <td>{categoryText(editLocale, item.field || '분야 없음')}</td>
-                    <td>{categoryText(editLocale, item.title) || categoryText(editLocale, '(사업명 없음)')}</td>
+                    <td>{adminLocaleValue(editLocale, item.title, item.titleEn) || categoryText(editLocale, '(사업명 없음)')}</td>
                     <td>
                       <button type="button" className={`biz-tg${item.enabled ? ' is-on' : ''}`} aria-pressed={item.enabled} aria-label="공개" onClick={() => updateItem(item.id, { enabled: !item.enabled })}>
                         <span />
@@ -385,8 +385,8 @@ function PageTab({
   onChange: (header: ProjectSetsDocument['pages'][ProjectPageKey]) => void
   onToggleItem: (id: string) => void
 }) {
-  const show = (value: string) => adminLocaleValue(locale, value)
-  const lock = locale === 'en'
+  const show = (korean: string, englishText?: string) => adminLocaleValue(locale, korean, englishText)
+  const english = locale === 'en'
   const header = doc.pages[pageKey]
   const view = fillPublicPage(header, pageKey)
   const kickerLine = pageKey === 'education' || pageKey === 'domestic'
@@ -440,11 +440,11 @@ function PageTab({
         <div className="admin-project-hero__fields">
           <label className="admin-field">
             <span className="admin-field__label">영문 라벨</span>
-            <input className="admin-input" value={show(view.heroLabel)} readOnly={lock} onChange={(e) => { if (!lock) onChange({ ...header, heroLabel: e.target.value }) }} />
+            <input className="admin-input" value={show(view.heroLabel, header.heroLabelEn)} onChange={(e) => onChange(english ? { ...header, heroLabelEn: e.target.value } : { ...header, heroLabel: e.target.value })} />
           </label>
           <label className="admin-field">
             <span className="admin-field__label">페이지 제목</span>
-            <input className="admin-input" value={show(view.title)} readOnly={lock} onChange={(e) => { if (!lock) onChange({ ...header, title: e.target.value }) }} />
+            <input className="admin-input" value={show(view.title, header.titleEn)} onChange={(e) => onChange(english ? { ...header, titleEn: e.target.value } : { ...header, title: e.target.value })} />
           </label>
         </div>
       </div>
@@ -461,10 +461,12 @@ function PageTab({
           <span className="admin-field__label">소제목</span>
           <input
             className="admin-input"
-            value={locale === 'en' ? show(kickerLine) : kickerLine}
-            readOnly={lock}
+            value={show(kickerLine, header.introKickerEn)}
             onChange={(e) => {
-              if (lock) return
+              if (english) {
+                onChange({ ...header, introKickerEn: e.target.value })
+                return
+              }
               const next = e.target.value
               if (pageKey === 'education' || pageKey === 'domestic') {
                 onChange({ ...header, introKicker: next })
@@ -479,15 +481,15 @@ function PageTab({
         </label>
         <label className="admin-field">
           <span className="admin-field__label">제목 (한 줄)</span>
-          <input className="admin-input" value={show(view.introTitle)} readOnly={lock} onChange={(e) => { if (!lock) onChange({ ...header, introTitle: e.target.value }) }} />
+          <input className="admin-input" value={show(view.introTitle, header.introTitleEn)} onChange={(e) => onChange(english ? { ...header, introTitleEn: e.target.value } : { ...header, introTitle: e.target.value })} />
         </label>
         <label className="admin-field">
           <span className="admin-field__label">강조 단어 (와인색)</span>
-          <input className="admin-input" value={show(view.emphasis)} readOnly={lock} onChange={(e) => { if (!lock) onChange({ ...header, emphasis: e.target.value }) }} />
+          <input className="admin-input" value={show(view.emphasis, header.emphasisEn)} onChange={(e) => onChange(english ? { ...header, emphasisEn: e.target.value } : { ...header, emphasis: e.target.value })} />
         </label>
         <label className="admin-field admin-field--full">
           <span className="admin-field__label">설명 (문장마다 줄바꿈)</span>
-          <textarea className="admin-input" rows={3} value={show(view.lead)} readOnly={lock} onChange={(e) => { if (!lock) onChange({ ...header, lead: e.target.value }) }} />
+          <textarea className="admin-input" rows={3} value={show(view.lead, header.leadEn)} onChange={(e) => onChange(english ? { ...header, leadEn: e.target.value } : { ...header, lead: e.target.value })} />
         </label>
         {pageKey === 'education' ? (
           <div className="admin-field">
@@ -530,8 +532,8 @@ function PageTab({
             <span className="biz-grip" aria-hidden="true">⋮⋮</span>
             <div className="admin-form-grid">
               <label className="admin-field"><span className="admin-field__label">번호</span><input className="admin-input" value={String(index + 1)} readOnly /></label>
-              <label className="admin-field"><span className="admin-field__label">단계명</span><input className="admin-input" value={show(step.name)} readOnly={lock} onChange={(e) => { if (lock) return; setFlowCleared(false); onChange({ ...header, flow: flow.map((item, itemIndex) => itemIndex === index ? { ...item, name: e.target.value } : item) }) }} /></label>
-              <label className="admin-field"><span className="admin-field__label">설명</span><input className="admin-input" value={show(step.body)} readOnly={lock} onChange={(e) => { if (lock) return; setFlowCleared(false); onChange({ ...header, flow: flow.map((item, itemIndex) => itemIndex === index ? { ...item, body: e.target.value } : item) }) }} /></label>
+              <label className="admin-field"><span className="admin-field__label">단계명</span><input className="admin-input" value={show(step.name, step.nameEn)} onChange={(e) => { setFlowCleared(false); onChange({ ...header, flow: flow.map((item, itemIndex) => itemIndex === index ? { ...item, ...(english ? { nameEn: e.target.value } : { name: e.target.value }) } : item) }) }} /></label>
+              <label className="admin-field"><span className="admin-field__label">설명</span><input className="admin-input" value={show(step.body, step.bodyEn)} onChange={(e) => { setFlowCleared(false); onChange({ ...header, flow: flow.map((item, itemIndex) => itemIndex === index ? { ...item, ...(english ? { bodyEn: e.target.value } : { body: e.target.value }) } : item) }) }} /></label>
             </div>
             <button type="button" className="biz-x" aria-label="삭제" onClick={() => { const next = flow.filter((_, itemIndex) => itemIndex !== index); setFlowCleared(next.length === 0); onChange({ ...header, flow: next }) }}>×</button>
           </div>
@@ -550,9 +552,9 @@ function PageTab({
             <span className="biz-grip" aria-hidden="true">⋮⋮</span>
             <div className="admin-form-grid biz-pair">
               <label className="admin-field"><span className="admin-field__label">숫자</span><input className="admin-input" value={card.value} onChange={(e) => { setCardsCleared(false); onChange({ ...header, cards: cards.map((item, itemIndex) => itemIndex === index ? { ...item, value: e.target.value } : item) }) }} /></label>
-              <label className="admin-field"><span className="admin-field__label">단위</span><input className="admin-input" value={show(card.unit)} readOnly={lock} onChange={(e) => { if (lock) return; setCardsCleared(false); onChange({ ...header, cards: cards.map((item, itemIndex) => itemIndex === index ? { ...item, unit: e.target.value } : item) }) }} /></label>
-              <label className="admin-field"><span className="admin-field__label">설명</span><input className="admin-input" value={show(card.note)} readOnly={lock} onChange={(e) => { if (lock) return; setCardsCleared(false); onChange({ ...header, cards: cards.map((item, itemIndex) => itemIndex === index ? { ...item, note: e.target.value } : item) }) }} /></label>
-              <label className="admin-field"><span className="admin-field__label">기준·출처 (작게 표시)</span><input className="admin-input" value={show(card.source)} readOnly={lock} onChange={(e) => { if (lock) return; setCardsCleared(false); onChange({ ...header, cards: cards.map((item, itemIndex) => itemIndex === index ? { ...item, source: e.target.value } : item) }) }} /></label>
+              <label className="admin-field"><span className="admin-field__label">단위</span><input className="admin-input" value={show(card.unit, card.unitEn)} onChange={(e) => { setCardsCleared(false); onChange({ ...header, cards: cards.map((item, itemIndex) => itemIndex === index ? { ...item, ...(english ? { unitEn: e.target.value } : { unit: e.target.value }) } : item) }) }} /></label>
+              <label className="admin-field"><span className="admin-field__label">설명</span><input className="admin-input" value={show(card.note, card.noteEn)} onChange={(e) => { setCardsCleared(false); onChange({ ...header, cards: cards.map((item, itemIndex) => itemIndex === index ? { ...item, ...(english ? { noteEn: e.target.value } : { note: e.target.value }) } : item) }) }} /></label>
+              <label className="admin-field"><span className="admin-field__label">기준·출처 (작게 표시)</span><input className="admin-input" value={show(card.source, card.sourceEn)} onChange={(e) => { setCardsCleared(false); onChange({ ...header, cards: cards.map((item, itemIndex) => itemIndex === index ? { ...item, ...(english ? { sourceEn: e.target.value } : { source: e.target.value }) } : item) }) }} /></label>
             </div>
             <button type="button" className="biz-x" aria-label="삭제" onClick={() => { const next = cards.filter((_, itemIndex) => itemIndex !== index); setCardsCleared(next.length === 0); onChange({ ...header, cards: next }) }}>×</button>
           </div>
@@ -586,7 +588,7 @@ function PageTab({
             <tr key={item.id}>
               <td>{item.year ?? ''}</td>
               <td>{categoryText(locale, item.field || item.category)}</td>
-              <td>{show(item.title) || '(사업명 없음)'}</td>
+              <td>{show(item.title, item.titleEn) || '(사업명 없음)'}</td>
               <td>
                 <button type="button" className={`biz-tg${item.enabled ? ' is-on' : ''}`} aria-pressed={item.enabled} aria-label="공개" onClick={() => onToggleItem(item.id)}>
                   <span />
@@ -614,11 +616,8 @@ function SetEditor({
   onChange: (patch: Partial<ProjectSetRecord>) => void
   onDelete: () => void
 }) {
-  const show = (value: string) => adminLocaleValue(locale, value)
-  const lock = locale === 'en'
-  const write = (patch: Partial<ProjectSetRecord>) => {
-    if (!lock) onChange(patch)
-  }
+  const show = (korean: string, englishText?: string) => adminLocaleValue(locale, korean, englishText)
+  const english = locale === 'en'
   const setStep = (index: number, patch: Partial<ProjectSetRecord['steps'][number]>) => {
     onChange({ steps: item.steps.map((step, stepIndex) => (stepIndex === index ? { ...step, ...patch } : step)) })
   }
@@ -664,27 +663,27 @@ function SetEditor({
           </div>
           <label className="admin-field admin-field--full">
             <span className="admin-field__label">분야 라벨 (영문 · 국문 한 줄)</span>
-            <input className="admin-input" value={show(item.eyebrow)} readOnly={lock} onChange={(e) => write({ eyebrow: e.target.value })} />
+            <input className="admin-input" value={show(item.eyebrow, item.eyebrowEn)} onChange={(e) => onChange(english ? { eyebrowEn: e.target.value } : { eyebrow: e.target.value })} />
           </label>
           <label className="admin-field admin-field--full">
             <span className="admin-field__label">사업명</span>
-            <input className="admin-input" value={show(item.title)} readOnly={lock} onChange={(e) => write({ title: e.target.value })} />
+            <input className="admin-input" value={show(item.title, item.titleEn)} onChange={(e) => onChange(english ? { titleEn: e.target.value } : { title: e.target.value })} />
           </label>
           <label className="admin-field">
             <span className="admin-field__label">기간</span>
-            <input className="admin-input" value={show(item.period)} readOnly={lock} onChange={(e) => write({ period: e.target.value })} />
+            <input className="admin-input" value={show(item.period, item.periodEn)} onChange={(e) => onChange(english ? { periodEn: e.target.value } : { period: e.target.value })} />
           </label>
           <label className="admin-field">
             <span className="admin-field__label">대상</span>
-            <input className="admin-input" value={show(item.audience)} readOnly={lock} onChange={(e) => write({ audience: e.target.value })} />
+            <input className="admin-input" value={show(item.audience, item.audienceEn)} onChange={(e) => onChange(english ? { audienceEn: e.target.value } : { audience: e.target.value })} />
           </label>
           <label className="admin-field admin-field--full">
             <span className="admin-field__label">협력기관</span>
-            <input className="admin-input" value={show(item.partner)} readOnly={lock} onChange={(e) => write({ partner: e.target.value })} />
+            <input className="admin-input" value={show(item.partner, item.partnerEn)} onChange={(e) => onChange(english ? { partnerEn: e.target.value } : { partner: e.target.value })} />
           </label>
           <label className="admin-field admin-field--full">
             <span className="admin-field__label">설명 (문장마다 줄바꿈)</span>
-            <textarea className="admin-input" rows={5} value={item.paragraphs.map((line) => show(line)).join('\n')} readOnly={lock} onChange={(e) => write({ paragraphs: e.target.value.split('\n') })} />
+            <textarea className="admin-input" rows={5} value={english ? item.paragraphs.map((line, lineIndex) => show(line, item.paragraphsEn?.[lineIndex])).join('\n') : item.paragraphs.join('\n')} onChange={(e) => onChange(english ? { paragraphsEn: e.target.value.split('\n') } : { paragraphs: e.target.value.split('\n') })} />
           </label>
         </div>
         <h3 className="admin-panel__title admin-panel__title--gap">오른쪽 큰 사진 (여러 장)</h3>
@@ -704,9 +703,8 @@ function SetEditor({
               <span className="admin-field__label">사진 설명</span>
               <input
                 className="admin-input"
-                value={show(slide.alt)}
-                readOnly={lock}
-                onChange={(e) => { if (!lock) onChange({ slides: item.slides.map((row, rowIndex) => (rowIndex === index ? { ...row, alt: e.target.value } : row)) }) }}
+                value={show(slide.alt, slide.altEn)}
+                onChange={(e) => onChange({ slides: item.slides.map((row, rowIndex) => (rowIndex === index ? { ...row, ...(english ? { altEn: e.target.value } : { alt: e.target.value }) } : row)) })}
               />
             </label>
             <button
@@ -760,15 +758,15 @@ function SetEditor({
             <div className="admin-form-grid">
               <label className="admin-field">
                 <span className="admin-field__label">{index === 0 ? '윗줄 (예: DAY 1 · STEP 1 · 연도)' : '윗줄'}</span>
-                <input className="admin-input" value={show(step.kicker)} readOnly={lock} onChange={(e) => { if (!lock) setStep(index, { kicker: e.target.value }) }} />
+                <input className="admin-input" value={show(step.kicker, step.kickerEn)} onChange={(e) => setStep(index, english ? { kickerEn: e.target.value } : { kicker: e.target.value })} />
               </label>
               <label className="admin-field">
                 <span className="admin-field__label">제목</span>
-                <input className="admin-input" value={show(step.title)} readOnly={lock} onChange={(e) => { if (!lock) setStep(index, { title: e.target.value }) }} />
+                <input className="admin-input" value={show(step.title, step.titleEn)} onChange={(e) => setStep(index, english ? { titleEn: e.target.value } : { title: e.target.value })} />
               </label>
               <label className="admin-field">
                 <span className="admin-field__label">설명 (선택)</span>
-                <input className="admin-input" value={show(step.detail)} readOnly={lock} onChange={(e) => { if (!lock) setStep(index, { detail: e.target.value }) }} />
+                <input className="admin-input" value={show(step.detail, step.detailEn)} onChange={(e) => setStep(index, english ? { detailEn: e.target.value } : { detail: e.target.value })} />
               </label>
             </div>
             <button type="button" className="biz-x" aria-label="삭제" onClick={() => onChange({ steps: item.steps.filter((_, stepIndex) => stepIndex !== index) })}>
@@ -808,18 +806,16 @@ function SetEditor({
                 <span className="admin-field__label">단위</span>
                 <input
                   className="admin-input"
-                  value={show(fact.unit)}
-                  readOnly={lock}
-                  onChange={(e) => { if (!lock) onChange({ facts: item.facts.map((row, rowIndex) => (rowIndex === index ? { ...row, unit: e.target.value } : row)) }) }}
+                  value={show(fact.unit, fact.unitEn)}
+                  onChange={(e) => onChange({ facts: item.facts.map((row, rowIndex) => (rowIndex === index ? { ...row, ...(english ? { unitEn: e.target.value } : { unit: e.target.value }) } : row)) })}
                 />
               </label>
               <label className="admin-field">
                 <span className="admin-field__label">설명</span>
                 <input
                   className="admin-input"
-                  value={show(fact.label)}
-                  readOnly={lock}
-                  onChange={(e) => { if (!lock) onChange({ facts: item.facts.map((row, rowIndex) => (rowIndex === index ? { ...row, label: e.target.value } : row)) }) }}
+                  value={show(fact.label, fact.labelEn)}
+                  onChange={(e) => onChange({ facts: item.facts.map((row, rowIndex) => (rowIndex === index ? { ...row, ...(english ? { labelEn: e.target.value } : { label: e.target.value }) } : row)) })}
                 />
               </label>
             </div>
@@ -828,7 +824,7 @@ function SetEditor({
         </div>
         <label className="admin-field admin-field--full">
           <span className="admin-field__label">근거 (작게 표시)</span>
-          <input className="admin-input" value={show(item.note)} readOnly={lock} onChange={(e) => write({ note: e.target.value })} />
+          <input className="admin-input" value={show(item.note, item.noteEn)} onChange={(e) => onChange(english ? { noteEn: e.target.value } : { note: e.target.value })} />
         </label>
         <p className="admin-panel__foot">숫자가 비면 그 수치 박스는 화면에 나오지 않습니다.</p>
         </> : null}
@@ -856,9 +852,8 @@ function SetEditor({
                 <span className="admin-field__label">설명</span>
                 <input
                   className="admin-input"
-                  value={show(photo.alt)}
-                  readOnly={lock}
-                  onChange={(e) => { if (!lock) onChange({ photos: photos.map((row, rowIndex) => (rowIndex === index ? { ...row, alt: e.target.value } : row)) }) }}
+                  value={show(photo.alt, photo.altEn)}
+                  onChange={(e) => onChange({ photos: photos.map((row, rowIndex) => (rowIndex === index ? { ...row, ...(english ? { altEn: e.target.value } : { alt: e.target.value }) } : row)) })}
                 />
               </label>
             </div>

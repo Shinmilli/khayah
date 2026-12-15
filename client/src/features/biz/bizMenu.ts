@@ -80,6 +80,60 @@ export function hubMenuTitle(menu: BizMenuItem[] | undefined, pathKey: string, l
   return publishedMenuLabel(menu, key, locale, '')
 }
 
+/** 메뉴명을 비웠을 때 화면에 남는 기본 표기. 이 글자면 메뉴명을 따른다. */
+const MENU_DISPLAY: Record<string, string[]> = {
+  domestic: ['국내사업', 'Programs in Korea', 'Domestic Programs', 'PROGRAMS IN KOREA', 'DOMESTIC PROGRAMS'],
+  overseas: ['해외사업', 'Global Programs', 'Overseas Programs', 'GLOBAL PROGRAMS', 'OVERSEAS PROGRAMS'],
+  advocacy: ['연구사업', 'Research', 'Research Programs', 'RESEARCH'],
+  researchSocial: ['소셜비즈니스', '소셜 비즈니스', 'Social Business', 'Social business', 'SOCIAL BUSINESS'],
+}
+
+/** 저장된 메뉴명이 있을 때만 돌려준다. 비어 있으면 화면의 기본 글자를 유지한다. */
+export function menuLabelOverride(menu: BizMenuItem[] | undefined, key: string, locale: Locale): string | null {
+  if (!TOP_MENU_KEYS.has(key)) return null
+  const label = publishedMenuLabel(menu, key, locale, '')
+  return label || null
+}
+
+/** 배너 작은 영문. 기본 문구일 때만 영문 메뉴명으로 바꾼다. */
+export function menuEyebrow(menu: BizMenuItem[] | undefined, key: string, designed: string): string {
+  const current = designed.trim()
+  const stock = !current || (MENU_DISPLAY[key] ?? []).some((name) => name.toUpperCase() === current.toUpperCase())
+  const label = menuLabelOverride(menu, key, 'en')
+  if (stock && label) return label.toUpperCase()
+  return current
+}
+
+/** `DOMESTIC · 국내사업`처럼 메뉴명이 한 칸인 글자를 저장된 메뉴명으로 바꾼다. */
+export function withMenuLabel(text: string, menu: BizMenuItem[] | undefined, locale: Locale): string {
+  if (!menu?.length || !text) return text
+  return text
+    .split(' · ')
+    .map((part) => {
+      const match = part.match(/^(\s*)(.*?)(\s*)$/)
+      if (!match) return part
+      const core = match[2]
+      const key = Object.entries(MENU_DISPLAY).find(([, names]) => names.includes(core))?.[0]
+      if (!key) return part
+      const label = menuLabelOverride(menu, key, locale)
+      if (!label || label === core) return part
+      return `${match[1]}${label}${match[3]}`
+    })
+    .join(' · ')
+}
+
+export function applyMenuNameLabels(root: ParentNode, menu: BizMenuItem[] | undefined, locale: Locale): void {
+  if (!menu?.length) return
+  root.querySelectorAll<HTMLElement>('*').forEach((el) => {
+    for (const child of el.childNodes) {
+      if (child.nodeType !== Node.TEXT_NODE) continue
+      const value = child.nodeValue ?? ''
+      const next = withMenuLabel(value, menu, locale)
+      if (next !== value) child.nodeValue = next
+    }
+  })
+}
+
 export function withMenuHrefs<T extends { key: string; to: string; children?: T[] }>(
   links: T[],
   menu: BizMenuItem[] | undefined,

@@ -897,8 +897,8 @@ function TransForm({
   setFinance: (next: FinancialReportsDocument) => void
   editLocale: 'ko' | 'en'
 }) {
-  const copy = (value: string) => adminLocaleValue(editLocale, value)
-  const lock = editLocale === 'en'
+  const copy = (korean: string, english?: string) => adminLocaleValue(editLocale, korean, english)
+  const english = editLocale === 'en'
   const setFields = (patch: Record<string, string>) => {
     setDoc({ ...doc, fields: { ...doc.fields, ...patch } })
   }
@@ -1120,10 +1120,11 @@ function TransForm({
               <span className="admin-field__label">{String(index + 1).padStart(2, '0')} 제목</span>
               <input
                 className="admin-input"
-                value={copy(item.title)}
-                readOnly={lock}
+                value={copy(item.title, item.titleEn)}
                 onChange={(e) => {
-                  const next = principles.map((row, rowIndex) => (rowIndex === index ? { ...row, title: e.target.value } : row))
+                  const next = principles.map((row, rowIndex) =>
+                    rowIndex === index ? { ...row, ...(english ? { titleEn: e.target.value } : { title: e.target.value }) } : row,
+                  )
                   setFields(principlePatch(next))
                 }}
               />
@@ -1133,10 +1134,11 @@ function TransForm({
               <textarea
                 className="admin-input"
                 rows={2}
-                value={copy(item.body)}
-                readOnly={lock}
+                value={copy(item.body, item.bodyEn)}
                 onChange={(e) => {
-                  const next = principles.map((row, rowIndex) => (rowIndex === index ? { ...row, body: e.target.value } : row))
+                  const next = principles.map((row, rowIndex) =>
+                    rowIndex === index ? { ...row, ...(english ? { bodyEn: e.target.value } : { body: e.target.value }) } : row,
+                  )
                   setFields(principlePatch(next))
                 }}
               />
@@ -1191,10 +1193,11 @@ function TransForm({
                   <input
                     className="admin-input"
                     aria-label="항목"
-                    value={copy(item.dt)}
-                    readOnly={lock}
+                    value={copy(item.dt, item.dtEn)}
                     onChange={(e) => {
-                      const next = compliance.map((row, rowIndex) => (rowIndex === index ? { ...row, dt: e.target.value } : row))
+                      const next = compliance.map((row, rowIndex) =>
+                        rowIndex === index ? { ...row, ...(english ? { dtEn: e.target.value } : { dt: e.target.value }) } : row,
+                      )
                       setFields(compliancePatch(next))
                     }}
                   />
@@ -1203,10 +1206,11 @@ function TransForm({
                   <input
                     className="admin-input"
                     aria-label="내용"
-                    value={copy(item.dd)}
-                    readOnly={lock}
+                    value={copy(item.dd, item.ddEn)}
                     onChange={(e) => {
-                      const next = compliance.map((row, rowIndex) => (rowIndex === index ? { ...row, dd: e.target.value } : row))
+                      const next = compliance.map((row, rowIndex) =>
+                        rowIndex === index ? { ...row, ...(english ? { ddEn: e.target.value } : { dd: e.target.value }) } : row,
+                      )
                       setFields(compliancePatch(next))
                     }}
                   />

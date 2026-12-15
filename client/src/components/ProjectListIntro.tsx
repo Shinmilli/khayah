@@ -1,4 +1,6 @@
 import { Fragment } from 'react'
+import { withMenuLabel } from '../features/biz/bizMenu'
+import { useBizSupport } from '../features/biz/useBizSupport'
 import { draftEnOr } from '../i18n/draftEn'
 import { useLocale } from '../i18n/LocaleContext'
 import type { ProjectListKind } from '../features/projects/publicProjectSets'
@@ -7,6 +9,7 @@ import '../styles/project-list-intro.css'
 type Intro = {
   kicker: string
   kickerKo: string
+  kickerLineEn?: string
   title: string
   emphasis: string
   lead: string
@@ -15,7 +18,13 @@ type Intro = {
   band: 'white' | 'gray'
 }
 
+function savedKicker(intro: Intro | undefined): string {
+  const saved = intro?.kickerLineEn?.trim() ?? ''
+  return saved && !/[가-힣]/.test(saved) ? saved : ''
+}
+
 function shownKicker(intro: Intro | undefined, fallback: string, on: boolean, english: boolean) {
+  if (english && savedKicker(intro)) return savedKicker(intro)
   const [fallbackEn, ...rest] = fallback.split(' · ')
   const en = on ? intro?.kicker || fallbackEn : fallbackEn
   const ko = on ? intro?.kickerKo || rest.join(' · ') : rest.join(' · ')
@@ -71,8 +80,9 @@ function SplitHero({
   photo: { src: string; alt: string }
 }) {
   const { locale } = useLocale()
+  const menu = useBizSupport()?.menu
   const on = hasIntro(intro)
-  const kicker = shownKicker(intro, fallback.kicker, on, locale === 'en')
+  const kicker = withMenuLabel(shownKicker(intro, fallback.kicker, on, locale === 'en'), menu, locale)
   const title = locale === 'en' ? draftEnOr(on ? intro?.title || fallback.title : fallback.title) : on ? intro?.title || fallback.title : fallback.title
   const emphasis = locale === 'en' ? draftEnOr(on ? intro?.emphasis || fallback.emphasis : fallback.emphasis) : on ? intro?.emphasis || fallback.emphasis : fallback.emphasis
   const lead = locale === 'en' ? draftEnOr(on ? intro?.lead || fallback.lead : fallback.lead) : on ? intro?.lead || fallback.lead : fallback.lead
@@ -139,7 +149,9 @@ export function ProjectListIntro({
   part?: 'all' | 'intro' | 'facts' | 'flow'
 }) {
   const { locale } = useLocale()
+  const menu = useBizSupport()?.menu
   const t = (value: string) => (locale === 'en' ? draftEnOr(value) : value)
+  const kickerText = (value: string) => withMenuLabel(t(value), menu, locale)
   const want = (name: 'intro' | 'facts' | 'flow') => part === 'all' || part === name
   if (kind === 'domestic') {
     const introOn = want('intro') && hasIntro(intro)
@@ -149,7 +161,11 @@ export function ProjectListIntro({
       <>
         {introOn ? (
           <section className={`pli-hero${intro?.align === 'left' ? '' : ' pli-hero--center'}`}>
-            {intro?.kicker ? <p className="pli-kicker">{t(intro.kicker)}</p> : null}
+            {savedKicker(intro) || intro?.kicker ? (
+              <p className="pli-kicker">
+                {locale === 'en' && savedKicker(intro) ? withMenuLabel(savedKicker(intro), menu, locale) : kickerText(intro?.kicker || '')}
+              </p>
+            ) : null}
             {intro?.title ? (
               <h2 className="pli-title">
                 <Title text={intro.title} emphasis={intro.emphasis} />
@@ -185,7 +201,11 @@ export function ProjectListIntro({
     const highlighted = emphasis && title.includes(emphasis) ? title.replace(emphasis, `\u0000${emphasis}\u0000`).split('\u0000') : [title]
     return (
       <section className={`pli-hero${intro?.align === 'left' ? '' : ' pli-hero--center'}`}>
-        <p className="pli-kicker">{t(intro?.kicker || 'OVERSEAS EDUCATION · 해외 교육사업')}</p>
+        <p className="pli-kicker">
+          {locale === 'en' && savedKicker(intro)
+            ? withMenuLabel(savedKicker(intro), menu, locale)
+            : kickerText(intro?.kicker || 'OVERSEAS EDUCATION · 해외 교육사업')}
+        </p>
         <h2 className="pli-title">
           {highlighted.map((part, index) => (part === emphasis ? <span key={index}>{part}</span> : part))}
         </h2>

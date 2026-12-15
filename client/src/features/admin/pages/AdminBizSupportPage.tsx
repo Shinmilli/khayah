@@ -996,11 +996,9 @@ export function AdminBizSupportPage() {
                 <span className="admin-field__label">제목</span>
                 <input
                   className="admin-input"
-                  readOnly={editLocale === 'en'}
-                  value={editLocale === 'en' ? adminLocaleValue('en', doc.otherTitle ?? 'MORE · 다른 사업 보기') : (doc.otherTitle ?? 'MORE · 다른 사업 보기')}
+                  value={adminLocaleValue(editLocale, doc.otherTitle ?? 'MORE · 다른 사업 보기', doc.otherTitleEn)}
                   onChange={(e) => {
-                    if (editLocale === 'en') return
-                    setDoc({ ...doc, otherTitle: e.target.value })
+                    setDoc(editLocale === 'en' ? { ...doc, otherTitleEn: e.target.value } : { ...doc, otherTitle: e.target.value })
                   }}
                 />
               </label>

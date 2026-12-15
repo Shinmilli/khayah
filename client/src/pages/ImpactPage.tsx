@@ -4,7 +4,7 @@ import { useImpactPage } from '../features/impact/useImpactPage'
 import { StoryChangeSteps } from '../features/impact/StoryChangeSteps'
 import { storyChangeSteps } from '../features/impact/storyHelpers'
 import type { ImpactStory } from '../features/impact/impactPageTypes'
-import { draftEnOr } from '../i18n/draftEn'
+import { preferEnglish } from '../i18n/localeText'
 import { useLocale } from '../i18n/LocaleContext'
 import '../styles/impact-page.css'
 
@@ -86,7 +86,7 @@ function parseMetricParts(value: string): { left?: string; right?: string; singl
 export function ImpactPage() {
   const doc = useImpactPage()
   const { localize, locale } = useLocale()
-  const say = (value: string) => (locale === 'en' ? draftEnOr(value) : value)
+  const say = (value: string, english?: string | null) => (locale === 'en' ? preferEnglish(value, english) : value)
   const [tableYear, setTableYear] = useState('누적')
   const [field, setField] = useState('전체')
 
@@ -158,8 +158,8 @@ export function ImpactPage() {
         <div className="impact-wrap">
           <p className="impact-crumb">{say('사업 › 한눈에 보는 카야')}</p>
           <p className="impact-hero__kicker">{doc.kicker || 'OUR IMPACT'}</p>
-          <h1>{say(doc.headline)}</h1>
-          <p className="impact-hero__lead">{say(doc.message)}</p>
+          <h1>{say(doc.headline, doc.headlineEn)}</h1>
+          <p className="impact-hero__lead">{say(doc.message, doc.messageEn)}</p>
           <div className="impact-steps">
             <article>
               <p>01 · REACH</p>

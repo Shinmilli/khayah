@@ -4,12 +4,16 @@ import type { BizPanel } from '../biz/bizSupportTypes'
 export type ProjectSetSlide = {
   src: string
   alt: string
+  altEn?: string
 }
 
 export type ProjectSetStep = {
   kicker: string
   title: string
   detail: string
+  kickerEn?: string
+  titleEn?: string
+  detailEn?: string
   emphasis?: boolean
 }
 
@@ -17,11 +21,14 @@ export type ProjectSetFact = {
   value: string
   unit: string
   label: string
+  unitEn?: string
+  labelEn?: string
 }
 
 export type ProjectSetPhoto = {
   src: string
   alt: string
+  altEn?: string
 }
 
 export const PROJECT_FIELDS = ['교육', '해외봉사단', '긴급구호'] as const
@@ -34,11 +41,17 @@ export type ProjectSet = {
   year: number | null
   field?: ProjectField | ''
   eyebrow: string
+  eyebrowEn?: string
   title: string
+  titleEn?: string
   period: string
+  periodEn?: string
   audience: string
+  audienceEn?: string
   partner: string
+  partnerEn?: string
   paragraphs: string[]
+  paragraphsEn?: string[]
   slides: ProjectSetSlide[]
   showArrows: boolean
   /** 마지막 진행 박스만 강조. 없으면 스텝에 저장된 강조를 따른다. */
@@ -46,6 +59,7 @@ export type ProjectSet = {
   steps: ProjectSetStep[]
   facts: ProjectSetFact[]
   note: string
+  noteEn?: string
   photos: ProjectSetPhoto[]
 }
 
@@ -55,16 +69,19 @@ export type ProjectCategory = (typeof PROJECT_CATEGORIES)[number]
 export const PROJECT_PAGE_KEYS = ['domestic', 'overseas', 'education', 'volunteer', 'research'] as const
 export type ProjectPageKey = (typeof PROJECT_PAGE_KEYS)[number]
 
-export type ProjectPageCard = { value: string; unit: string; note: string; source: string }
-export type ProjectPageFlow = { name: string; body: string }
-export type EducationCard = { title: string; subtitle: string; body: string; tag: string }
-export type EducationCase = { place: string; body: string }
-export type EducationPhoto = { src: string; alt: string }
+export type ProjectPageCard = { value: string; unit: string; note: string; source: string; unitEn?: string; noteEn?: string; sourceEn?: string }
+export type ProjectPageFlow = { name: string; body: string; nameEn?: string; bodyEn?: string }
+export type EducationCard = { title: string; subtitle: string; body: string; tag: string; titleEn?: string; subtitleEn?: string; bodyEn?: string; tagEn?: string }
+export type EducationCase = { place: string; body: string; placeEn?: string; bodyEn?: string }
+export type EducationPhoto = { src: string; alt: string; altEn?: string }
 export type EducationAxis = {
   label: string
   phrase: string
+  phraseEn?: string
   title: string
+  titleEn?: string
   body: string
+  bodyEn?: string
   cards: EducationCard[]
   cases: EducationCase[]
   photos: EducationPhoto[]
@@ -81,11 +98,17 @@ export type ProjectPageHeader = {
   cards: ProjectPageCard[]
   flow: ProjectPageFlow[]
   heroLabel: string
+  heroLabelEn?: string
   introKicker: string
   introKickerKo: string
+  introKickerEn?: string
   introTitle: string
+  introTitleEn?: string
   emphasis: string
+  emphasisEn?: string
   lead: string
+  leadEn?: string
+  titleEn?: string
   align: 'left' | 'center'
   photoSide: 'right' | 'left' | 'none'
   band: 'white' | 'gray'

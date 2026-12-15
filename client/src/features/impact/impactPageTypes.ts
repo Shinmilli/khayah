@@ -4,6 +4,7 @@ export type ImpactNumber = {
   labelEn?: string
   value: string
   unit: string
+  unitEn?: string
   note: string
   noteEn?: string
   source?: 'manual' | 'impact'
@@ -73,7 +74,9 @@ export type ImpactPageDocument = {
   title: string
   kicker: string
   headline: string
+  headlineEn?: string
   message: string
+  messageEn?: string
   supportScope: 'all' | 'country'
   featuredLabel: string
   sections: ImpactSection[]

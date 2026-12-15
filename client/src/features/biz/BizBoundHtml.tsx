@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { applyDraftEnglish } from '../../i18n/draftEn'
 import { useLocale } from '../../i18n/LocaleContext'
+import { applyMenuNameLabels } from './bizMenu'
 import { applyBizFields } from './applyBizFields'
 import { useBizSupport } from './useBizSupport'
 import { useSiteCommon } from '../site/useSiteCommon'
@@ -47,6 +48,7 @@ export function BizBoundHtml({ html, className }: { html: string; className?: st
     const band = root.querySelector<HTMLElement>('[data-sec="guide.impact"]')
     if (band && !impact?.public) band.hidden = true
     if (locale === 'en') applyDraftEnglish(root)
+    applyMenuNameLabels(root, doc?.menu, locale)
   }, [html, doc, site, impact, locale])
 
   return <div ref={ref} className={className} />
