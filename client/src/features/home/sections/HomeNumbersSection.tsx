@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { draftEnOr } from '../../../i18n/draftEn'
-import { preferEnglish } from '../../../i18n/localeText'
+import { CLEARED_LOCALE, preferEnglish } from '../../../i18n/localeText'
 import { useLocale } from '../../../i18n/LocaleContext'
 import { useImpactPage } from '../../impact/useImpactPage'
 
@@ -14,7 +14,7 @@ export function HomeNumbersSection() {
 
   const en = locale === 'en'
   const text = (primary: string | undefined, fallback: string | undefined) =>
-    primary?.trim() || (en ? draftEnOr(fallback?.trim() || '') : '')
+    primary === CLEARED_LOCALE ? '' : primary?.trim() || (en ? draftEnOr(fallback?.trim() || '') : '')
   const title = text(en ? impact.homeTitleEn : impact.homeTitle, impact.homeTitle)
   if (!title) return null
 

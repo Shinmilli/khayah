@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AdminMediaUpload } from '../components/AdminMediaUpload'
-import { adminLocaleValue, isStructuralField, projectLocaleFields } from '../adminLocaleCopy'
+import { adminLocaleInput, adminLocaleValue, isStructuralField, projectLocaleFields } from '../adminLocaleCopy'
+import { CLEARED_LOCALE, commitLocaleEdit } from '../../../i18n/localeText'
 import { AdminLocaleEmptyNote, AdminLocaleTabs, type AdminEditLocale } from '../components/AdminLocaleTabs'
 import { AdminSaveActions, draftStatus, takeUnpublished } from '../AdminSaveActions'
 import { adminFetchBizSupport, adminFetchBusinessHubCards, adminPutBizSupport, adminPutBusinessHubCards, type SaveMode } from '../../../services/api'
@@ -199,6 +200,28 @@ const INTRO_LABEL_EN: Record<string, string> = {
   oedu: 'Global Education',
   vol: 'Global Volunteers',
   res: 'Research Programs',
+}
+
+/** 소개 탭 중 사업 메뉴 이름과 같은 칸. 메뉴명을 고치면 이 탭 글자도 따라간다. */
+const INTRO_MENU_KEY: Record<string, string> = {
+  dom: 'domestic',
+  ovs: 'overseas',
+  res: 'advocacy',
+}
+
+function introTabLabel(
+  page: { id: string; label: string },
+  locale: AdminEditLocale,
+  menu: BizSupportDocument['menu'] | undefined,
+): string {
+  const fallback = locale === 'en' ? INTRO_LABEL_EN[page.id] ?? page.label : page.label
+  const key = INTRO_MENU_KEY[page.id]
+  if (!key) return fallback
+  const row = menu?.find((item) => item.key === key)
+  if (!row) return fallback
+  if (locale === 'en') return row.labelEn === CLEARED_LOCALE ? '' : row.labelEn?.trim() || fallback
+  const ko = row.label?.trim()
+  return ko && ko !== MENU_LABEL[key] ? ko : fallback
 }
 
 const INTRO_PAGES: Array<{ id: string; label: string; fields: Field[] }> = [
@@ -739,7 +762,8 @@ export function AdminBizSupportPage() {
     setDoc((prev) => {
       if (!prev) return prev
       const storeKey = editLocale === 'en' && !key.endsWith('.en') && !isStructuralField(key) ? `${key}.en` : key
-      return { ...prev, fields: { ...prev.fields, [storeKey]: value } }
+      const stored = storeKey.endsWith('.en') ? commitLocaleEdit(value) : value
+      return { ...prev, fields: { ...prev.fields, [storeKey]: stored } }
     })
   }
   const setFields = (fields: Record<string, string>) => {
@@ -756,8 +780,8 @@ export function AdminBizSupportPage() {
           if (value !== (prev.fields[key] ?? '')) next[key] = value
           continue
         }
-        const shown = adminLocaleValue('en', prev.fields[key] ?? '', prev.fields[`${key}.en`], key)
-        if (value !== shown) next[`${key}.en`] = value
+        const shown = adminLocaleInput('en', prev.fields[key] ?? '', prev.fields[`${key}.en`], key)
+        if (value !== shown) next[`${key}.en`] = commitLocaleEdit(value)
       }
       return { ...prev, fields: next }
     })
@@ -946,11 +970,12 @@ export function AdminBizSupportPage() {
                         className="admin-input"
                         value={
                           editLocale === 'en'
-                            ? adminLocaleValue('en', row.label || MENU_LABEL[row.key] || '', row.labelEn)
-                            : row.label || MENU_LABEL[row.key] || ''
+                            ? adminLocaleInput('en', row.label || '', row.labelEn)
+                            : row.label || ''
                         }
+                        placeholder={editLocale === 'en' ? adminLocaleValue('en', MENU_LABEL[row.key] || '') : MENU_LABEL[row.key] || ''}
                         onChange={(e) =>
-                          patchMenu(row.key, editLocale === 'en' ? { labelEn: e.target.value } : { label: e.target.value })
+                          patchMenu(row.key, editLocale === 'en' ? { labelEn: commitLocaleEdit(e.target.value) } : { label: e.target.value })
                         }
                       />
                     </label>
@@ -996,9 +1021,9 @@ export function AdminBizSupportPage() {
                 <span className="admin-field__label">제목</span>
                 <input
                   className="admin-input"
-                  value={adminLocaleValue(editLocale, doc.otherTitle ?? 'MORE · 다른 사업 보기', doc.otherTitleEn)}
+                  value={adminLocaleInput(editLocale, doc.otherTitle ?? 'MORE · 다른 사업 보기', doc.otherTitleEn)}
                   onChange={(e) => {
-                    setDoc(editLocale === 'en' ? { ...doc, otherTitleEn: e.target.value } : { ...doc, otherTitle: e.target.value })
+                    setDoc(editLocale === 'en' ? { ...doc, otherTitleEn: commitLocaleEdit(e.target.value) } : { ...doc, otherTitle: e.target.value })
                   }}
                 />
               </label>
@@ -1097,7 +1122,7 @@ export function AdminBizSupportPage() {
                 setParams(next, { replace: true })
               }}
             >
-              {editLocale === 'en' ? INTRO_LABEL_EN[page.id] ?? page.label : page.label}
+              {introTabLabel(page, editLocale, doc.menu)}
             </button>
           ))}
         </div>

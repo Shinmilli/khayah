@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { adminLocaleValue } from '../adminLocaleCopy'
+import { adminLocaleInput } from '../adminLocaleCopy'
+import { commitLocaleEdit } from '../../../i18n/localeText'
 import type { AdminEditLocale } from '../components/AdminLocaleTabs'
 import { AdminMediaUpload } from '../components/AdminMediaUpload'
 import { BUSINESS_HUB_ICON_LABELS } from '../../business/businessHubCardIcons'
@@ -432,7 +433,7 @@ export function HubCards({
             </label>
             <label className="admin-field">
               <span className="admin-field__label">제목</span>
-              <input className="admin-input" value={adminLocaleValue(locale, card.locales.ko.title, card.locales.en.title)} onChange={(e) => patch(card.id, { copyTitle: e.target.value })} />
+              <input className="admin-input" value={adminLocaleInput(locale, card.locales.ko.title, card.locales.en.title)} onChange={(e) => patch(card.id, { copyTitle: locale === 'en' ? commitLocaleEdit(e.target.value) : e.target.value })} />
             </label>
             <label className="admin-field">
               <span className="admin-field__label">연결 페이지</span>
@@ -440,7 +441,7 @@ export function HubCards({
             </label>
             <label className="admin-field admin-field--full">
               <span className="admin-field__label">설명</span>
-              <textarea className="admin-input" rows={2} value={adminLocaleValue(locale, card.locales.ko.description, card.locales.en.description)} onChange={(e) => patch(card.id, { copyDesc: e.target.value })} />
+              <textarea className="admin-input" rows={2} value={adminLocaleInput(locale, card.locales.ko.description, card.locales.en.description)} onChange={(e) => patch(card.id, { copyDesc: locale === 'en' ? commitLocaleEdit(e.target.value) : e.target.value })} />
             </label>
           </div>
           <button type="button" className="biz-x" aria-label="삭제" onClick={() => onChange(cards.map((item) => (item.id === card.id ? { ...item, enabled: false } : item)))}>×</button>

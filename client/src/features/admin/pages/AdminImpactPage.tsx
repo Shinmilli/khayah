@@ -3,7 +3,8 @@ import { useLocation } from 'react-router-dom'
 import { AdminMediaUpload } from '../components/AdminMediaUpload'
 import { AdminRichTextEditor } from '../components/AdminRichTextEditor'
 import type { AdminRichTextEditorHandle } from '../components/AdminRichTextEditor'
-import { adminLocaleValue } from '../adminLocaleCopy'
+import { adminLocaleInput } from '../adminLocaleCopy'
+import { commitLocaleEdit } from '../../../i18n/localeText'
 import { AdminLocaleEmptyNote, AdminLocaleTabs, type AdminEditLocale } from '../components/AdminLocaleTabs'
 import { AdminSaveActions, draftStatus, takeUnpublished } from '../AdminSaveActions'
 import { adminFetchImpactPage, adminPutImpactPage, type SaveMode } from '../../../services/api'
@@ -446,7 +447,7 @@ export function AdminImpactPage() {
     )
   }
 
-  const show = (korean: string, englishText?: string) => adminLocaleValue(editLocale, korean, englishText)
+  const show = (korean: string, englishText?: string) => adminLocaleInput(editLocale, korean, englishText)
   const english = editLocale === 'en'
   return (
     <div className="admin-page">
@@ -520,11 +521,11 @@ export function AdminImpactPage() {
         <div className="admin-form-grid">
           <label className="admin-field">
             <span className="admin-field__label">페이지 제목</span>
-            <input className="admin-input" value={show(doc.headline, doc.headlineEn)} onChange={(e) => setDoc(english ? { ...doc, headlineEn: e.target.value } : { ...doc, headline: e.target.value })} />
+            <input className="admin-input" value={show(doc.headline, doc.headlineEn)} onChange={(e) => setDoc(english ? { ...doc, headlineEn: commitLocaleEdit(e.target.value) } : { ...doc, headline: e.target.value })} />
           </label>
           <label className="admin-field">
             <span className="admin-field__label">핵심 메시지 · 3단계 설명</span>
-            <input className="admin-input" value={show(doc.message, doc.messageEn)} onChange={(e) => setDoc(english ? { ...doc, messageEn: e.target.value } : { ...doc, message: e.target.value })} />
+            <input className="admin-input" value={show(doc.message, doc.messageEn)} onChange={(e) => setDoc(english ? { ...doc, messageEn: commitLocaleEdit(e.target.value) } : { ...doc, message: e.target.value })} />
           </label>
         </div>
         <table className="admin-sheet">
@@ -601,10 +602,10 @@ export function AdminImpactPage() {
             <tbody>
               {doc.homeNumbers.map((row, index) => (
                 <tr key={`${row.label}-${index}`}>
-                  <td><input className="admin-input" aria-label="이름" value={show(row.label, row.labelEn)} onChange={(e) => setDoc({ ...doc, homeNumbers: doc.homeNumbers.map((item, itemIndex) => itemIndex === index ? { ...item, ...(english ? { labelEn: e.target.value } : { label: e.target.value }) } : item) })} /></td>
+                  <td><input className="admin-input" aria-label="이름" value={show(row.label, row.labelEn)} onChange={(e) => setDoc({ ...doc, homeNumbers: doc.homeNumbers.map((item, itemIndex) => itemIndex === index ? { ...item, ...(english ? { labelEn: commitLocaleEdit(e.target.value) } : { label: e.target.value }) } : item) })} /></td>
                   <td><input className="admin-input" aria-label="값" value={row.value} onChange={(e) => setDoc({ ...doc, homeNumbers: doc.homeNumbers.map((item, itemIndex) => itemIndex === index ? { ...item, value: e.target.value } : item) })} /></td>
-                  <td><input className="admin-input" aria-label="단위" value={show(row.unit, row.unitEn)} onChange={(e) => setDoc({ ...doc, homeNumbers: doc.homeNumbers.map((item, itemIndex) => itemIndex === index ? { ...item, ...(english ? { unitEn: e.target.value } : { unit: e.target.value }) } : item) })} /></td>
-                  <td><input className="admin-input" aria-label="설명" value={show(row.note, row.noteEn)} onChange={(e) => setDoc({ ...doc, homeNumbers: doc.homeNumbers.map((item, itemIndex) => itemIndex === index ? { ...item, ...(english ? { noteEn: e.target.value } : { note: e.target.value }) } : item) })} /></td>
+                  <td><input className="admin-input" aria-label="단위" value={show(row.unit, row.unitEn)} onChange={(e) => setDoc({ ...doc, homeNumbers: doc.homeNumbers.map((item, itemIndex) => itemIndex === index ? { ...item, ...(english ? { unitEn: commitLocaleEdit(e.target.value) } : { unit: e.target.value }) } : item) })} /></td>
+                  <td><input className="admin-input" aria-label="설명" value={show(row.note, row.noteEn)} onChange={(e) => setDoc({ ...doc, homeNumbers: doc.homeNumbers.map((item, itemIndex) => itemIndex === index ? { ...item, ...(english ? { noteEn: commitLocaleEdit(e.target.value) } : { note: e.target.value }) } : item) })} /></td>
                 </tr>
               ))}
             </tbody>

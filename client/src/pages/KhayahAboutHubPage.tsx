@@ -6,6 +6,7 @@ import { pageHeroImageForPath } from '../constants/pageHeroImages'
 import { PATH } from '../i18n/routes'
 import { getDesignPage } from '../constants/pagesContent'
 import { draftEnOr } from '../i18n/draftEn'
+import { CLEARED_LOCALE } from '../i18n/localeText'
 import { useLocale } from '../i18n/LocaleContext'
 import {
   parseAboutTab,
@@ -198,7 +199,7 @@ function KhayahNumbers({ publicImpact }: { publicImpact: boolean }) {
   const impact = useImpactPage()
   const en = locale === 'en'
   const pick = (primary: string | undefined, fallback: string | undefined) =>
-    primary?.trim() || (en ? draftEnOr(fallback?.trim() || '') : fallback?.trim() || '')
+    primary === CLEARED_LOCALE ? '' : primary?.trim() || (en ? draftEnOr(fallback?.trim() || '') : fallback?.trim() || '')
   const title = pick(en ? impact?.homeTitleEn : impact?.homeTitle, impact?.homeTitle)
   const lead = pick(en ? impact?.homeLeadEn : impact?.homeLead, impact?.homeLead)
   const note = pick(en ? impact?.homeNoteEn : impact?.homeNote, impact?.homeNote)

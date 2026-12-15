@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { AdminMediaUpload } from '../components/AdminMediaUpload'
-import { adminLocaleValue, isStructuralField } from '../adminLocaleCopy'
+import { adminLocaleInput, isStructuralField } from '../adminLocaleCopy'
+import { commitLocaleEdit } from '../../../i18n/localeText'
 import { BizHead, bizTitle } from '../biz/BizChrome'
 import { greetSectionOrder, kayaSectionOrder, transSectionOrder, type GreetMovingId, type KayaSectionId, type TransMovingId } from '../../kaya/kayaSectionOrder'
 import type { KayaPagesDocument } from '../../kaya/kayaPagesTypes'
@@ -172,9 +173,12 @@ export function AdminKayaSectionForms({
   }
   const text = (key: string) => {
     if (editLocale !== 'en' || key.endsWith('En') || isStructuralField(key)) return fields[key] ?? ''
-    return adminLocaleValue('en', fields[key] ?? '', fields[`${key}.en`], key)
+    return adminLocaleInput('en', fields[key] ?? '', fields[`${key}.en`], key)
   }
-  const setLocaleField = (key: string, value: string) => setField(localeKey(key), value)
+  const setLocaleField = (key: string, value: string) => {
+    const target = localeKey(key)
+    setField(target, editLocale === 'en' && target.endsWith('.en') ? commitLocaleEdit(value) : value)
+  }
 
   if (tab === 'intro') return <IntroForm text={text} setField={setLocaleField} localeKey={localeKey} doc={doc} setDoc={setDoc} heroImage={heroImage} onHeroImage={onHeroImage} />
   if (tab === 'greet') return <GreetForm text={text} setField={setLocaleField} setDoc={setDoc} doc={doc} heroImage={heroImage} onHeroImage={onHeroImage} />
@@ -309,16 +313,27 @@ function IntroForm({
   const setHeadline = (plain: string, word: string) => setField('intro.headline', htmlFromPlain(plain, word, 'kaya-wine'))
   const setIdentityTitle = (plain: string, word: string) => setField('identity.title', htmlFromPlain(plain, word, 'kaya-wine'))
   const chips = Array.from({ length: CHIP_COUNT }, (_, index) => text(`intro.chip.${index}`))
-  const visibleChips = chips.reduce((count, value, index) => (value.trim() ? index + 1 : count), 0)
+  const visibleChips = Array.from({ length: CHIP_COUNT }, (_, index) => doc.fields[`intro.chip.${index}`] ?? '').reduce(
+    (count, value, index) => (value.trim() ? index + 1 : count),
+    0,
+  )
   const writeChips = (next: string[]) => {
     const fields = { ...doc.fields }
-    for (let index = 0; index < CHIP_COUNT; index += 1) fields[localeKey(`intro.chip.${index}`)] = next[index] ?? ''
+    for (let index = 0; index < CHIP_COUNT; index += 1) {
+      const key = localeKey(`intro.chip.${index}`)
+      const value = next[index] ?? ''
+      fields[key] = key.endsWith('.en') ? commitLocaleEdit(value) : value
+    }
     setDoc({ ...doc, fields })
   }
   const photoSide = text('intro.photoSide') || 'right'
   const photoLabel = photoSide === 'left' ? '왼쪽 사진 교체 (선택)' : '오른쪽 사진 교체 (선택)'
   const idFilled = Array.from({ length: ID_COUNT }, (_, index) =>
-    Boolean(text(`intro.id.${index}.name`).trim() || text(idPointKey(index)).trim() || text(idBodyKey(index)).trim()),
+    Boolean(
+      (doc.fields[`intro.id.${index}.name`] ?? '').trim() ||
+        (doc.fields[idPointKey(index)] ?? '').trim() ||
+        (doc.fields[idBodyKey(index)] ?? '').trim(),
+    ),
   )
   const lastFilled = idFilled.lastIndexOf(true)
   const shownIds = Math.max(3, lastFilled + 1)
@@ -592,11 +607,11 @@ function IntroForm({
           <div className="kaya-hero-fields">
             <label className="admin-field">
               <span className="admin-field__label">영문 라벨</span>
-              <input className="admin-input" value={text('intro.heroLabel') || 'ABOUT KHAYAH'} onChange={(e) => setField('intro.heroLabel', e.target.value)} />
+              <input className="admin-input" value={text('intro.heroLabel')} placeholder="ABOUT KHAYAH" onChange={(e) => setField('intro.heroLabel', e.target.value)} />
             </label>
             <label className="admin-field">
               <span className="admin-field__label">페이지 제목</span>
-              <input className="admin-input" value={(/overveiw/i.test(text('intro.heroTitle')) ? 'Overview · CI' : text('intro.heroTitle')) || '카야 소개·CI'} onChange={(e) => setField('intro.heroTitle', e.target.value)} />
+              <input className="admin-input" value={/overveiw/i.test(text('intro.heroTitle')) ? 'Overview · CI' : text('intro.heroTitle')} placeholder="카야 소개·CI" onChange={(e) => setField('intro.heroTitle', e.target.value)} />
             </label>
           </div>
         </div>
@@ -897,7 +912,7 @@ function TransForm({
   setFinance: (next: FinancialReportsDocument) => void
   editLocale: 'ko' | 'en'
 }) {
-  const copy = (korean: string, english?: string) => adminLocaleValue(editLocale, korean, english)
+  const copy = (korean: string, english?: string) => adminLocaleInput(editLocale, korean, english)
   const english = editLocale === 'en'
   const setFields = (patch: Record<string, string>) => {
     setDoc({ ...doc, fields: { ...doc.fields, ...patch } })
@@ -997,13 +1012,9 @@ function TransForm({
                     <span className="admin-field__label">항목명</span>
                     <input
                       className="admin-input"
-                      value={
-                        editLocale === 'en'
-                          ? item.labelEn.trim() || adminLocaleValue('en', item.label)
-                          : item.label
-                      }
+                      value={editLocale === 'en' ? adminLocaleInput('en', item.label, item.labelEn) : item.label}
                       onChange={(e) => {
-                        const value = e.target.value
+                        const value = editLocale === 'en' ? commitLocaleEdit(e.target.value) : e.target.value
                         const next = actions.map((row, rowIndex) =>
                           rowIndex === index
                             ? editLocale === 'en'
@@ -1123,7 +1134,7 @@ function TransForm({
                 value={copy(item.title, item.titleEn)}
                 onChange={(e) => {
                   const next = principles.map((row, rowIndex) =>
-                    rowIndex === index ? { ...row, ...(english ? { titleEn: e.target.value } : { title: e.target.value }) } : row,
+                    rowIndex === index ? { ...row, ...(english ? { titleEn: commitLocaleEdit(e.target.value) } : { title: e.target.value }) } : row,
                   )
                   setFields(principlePatch(next))
                 }}
@@ -1137,7 +1148,7 @@ function TransForm({
                 value={copy(item.body, item.bodyEn)}
                 onChange={(e) => {
                   const next = principles.map((row, rowIndex) =>
-                    rowIndex === index ? { ...row, ...(english ? { bodyEn: e.target.value } : { body: e.target.value }) } : row,
+                    rowIndex === index ? { ...row, ...(english ? { bodyEn: commitLocaleEdit(e.target.value) } : { body: e.target.value }) } : row,
                   )
                   setFields(principlePatch(next))
                 }}
@@ -1196,7 +1207,7 @@ function TransForm({
                     value={copy(item.dt, item.dtEn)}
                     onChange={(e) => {
                       const next = compliance.map((row, rowIndex) =>
-                        rowIndex === index ? { ...row, ...(english ? { dtEn: e.target.value } : { dt: e.target.value }) } : row,
+                        rowIndex === index ? { ...row, ...(english ? { dtEn: commitLocaleEdit(e.target.value) } : { dt: e.target.value }) } : row,
                       )
                       setFields(compliancePatch(next))
                     }}
@@ -1209,7 +1220,7 @@ function TransForm({
                     value={copy(item.dd, item.ddEn)}
                     onChange={(e) => {
                       const next = compliance.map((row, rowIndex) =>
-                        rowIndex === index ? { ...row, ...(english ? { ddEn: e.target.value } : { dd: e.target.value }) } : row,
+                        rowIndex === index ? { ...row, ...(english ? { ddEn: commitLocaleEdit(e.target.value) } : { dd: e.target.value }) } : row,
                       )
                       setFields(compliancePatch(next))
                     }}

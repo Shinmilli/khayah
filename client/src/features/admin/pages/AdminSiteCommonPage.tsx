@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { AdminMediaUpload } from '../components/AdminMediaUpload'
-import { adminLocaleValue } from '../adminLocaleCopy'
+import { adminLocaleInput } from '../adminLocaleCopy'
+import { commitLocaleEdit } from '../../../i18n/localeText'
 import { AdminLocaleEmptyNote, AdminLocaleTabs, type AdminEditLocale } from '../components/AdminLocaleTabs'
 import { AdminSaveActions, draftStatus, takeUnpublished } from '../AdminSaveActions'
 import { adminFetchSiteCommon, adminPutSiteCommon, type SaveMode } from '../../../services/api'
@@ -237,7 +238,7 @@ export function AdminSiteCommonPage() {
                 ) : (
                   <label className="admin-field">
                     <span className="admin-field__label">기관명</span>
-                    <input className="admin-input" value={adminLocaleValue('en', row.nameKo, row.nameEn)} onChange={(e) => setPartner(row.id, { nameEn: e.target.value })} />
+                    <input className="admin-input" value={adminLocaleInput('en', row.nameKo, row.nameEn)} onChange={(e) => setPartner(row.id, { nameEn: commitLocaleEdit(e.target.value) })} />
                   </label>
                 )}
                 <label className="admin-field">
@@ -271,7 +272,7 @@ export function AdminSiteCommonPage() {
           ) : (
             <label className="admin-field">
               <span className="admin-field__label">기관명</span>
-              <input className="admin-input" value={adminLocaleValue('en', doc.org.nameKo, doc.org.nameEn)} onChange={(e) => setOrg('nameEn', e.target.value)} />
+              <input className="admin-input" value={adminLocaleInput('en', doc.org.nameKo, doc.org.nameEn)} onChange={(e) => setOrg('nameEn', commitLocaleEdit(e.target.value))} />
             </label>
           )}
           {editLocale === 'ko' ? (
@@ -290,8 +291,8 @@ export function AdminSiteCommonPage() {
             <span className="admin-field__label">주소</span>
             <input
               className="admin-input"
-              value={editLocale === 'en' ? adminLocaleValue('en', doc.org.addressKo, doc.org.addressEn) : doc.org.addressKo}
-              onChange={(e) => setOrg(editLocale === 'en' ? 'addressEn' : 'addressKo', e.target.value)}
+              value={editLocale === 'en' ? adminLocaleInput('en', doc.org.addressKo, doc.org.addressEn) : doc.org.addressKo}
+              onChange={(e) => setOrg(editLocale === 'en' ? 'addressEn' : 'addressKo', editLocale === 'en' ? commitLocaleEdit(e.target.value) : e.target.value)}
             />
           </label>
           <label className="admin-field">
@@ -350,8 +351,8 @@ export function AdminSiteCommonPage() {
                 className="admin-input"
                 style={{ flex: '1 1 140px', width: 'auto' }}
                 aria-label="문구"
-                value={editLocale === 'en' ? adminLocaleValue('en', row.labelKo, row.labelEn) : row.labelKo}
-                onChange={(e) => setLink(row.id, editLocale === 'en' ? { labelEn: e.target.value } : { labelKo: e.target.value })}
+                value={editLocale === 'en' ? adminLocaleInput('en', row.labelKo, row.labelEn) : row.labelKo}
+                onChange={(e) => setLink(row.id, editLocale === 'en' ? { labelEn: commitLocaleEdit(e.target.value) } : { labelKo: e.target.value })}
               />
               <input className="admin-input" style={{ flex: '1 1 180px', width: 'auto' }} aria-label="링크" value={row.href} onChange={(e) => setLink(row.id, { href: e.target.value })} />
               <label className="admin-org__check">

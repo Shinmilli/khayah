@@ -1,3 +1,5 @@
+import { CLEARED_LOCALE } from '../../i18n/localeText'
+
 export const BUSINESS_HUBS = ['overseas', 'domestic'] as const
 export type BusinessHub = (typeof BUSINESS_HUBS)[number]
 
@@ -165,8 +167,9 @@ export function publicCardsFromDocument(
   locale: BusinessHubEditLocale,
   hub?: BusinessHub,
 ): BusinessHubCardPublic[] {
+  const text = (value: string) => (value === CLEARED_LOCALE ? '' : value)
   return [...doc.cards]
-    .filter((card) => card.enabled && (!hub || card.hub === hub) && card.locales[locale].title.trim())
+    .filter((card) => card.enabled && (!hub || card.hub === hub) && text(card.locales[locale].title).trim())
     .sort((a, b) => a.order - b.order)
     .map((card) => ({
       id: card.id,
@@ -174,9 +177,9 @@ export function publicCardsFromDocument(
       order: card.order,
       href: card.href,
       icon: card.icon,
-      title: card.locales[locale].title,
-      description: card.locales[locale].description,
-      buttonLabel: card.locales[locale].buttonLabel,
+      title: text(card.locales[locale].title),
+      description: text(card.locales[locale].description),
+      buttonLabel: text(card.locales[locale].buttonLabel),
     }))
 }
 

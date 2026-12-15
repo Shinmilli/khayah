@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { adminFetchImpactPage, adminPutImpactPage } from '../../../services/api'
 import { resetImpactPageCache } from '../../impact/useImpactPage'
 import type { ImpactNumber, ImpactPageDocument } from '../../impact/impactPageTypes'
-import { adminLocaleValue } from '../adminLocaleCopy'
+import { adminLocaleInput } from '../adminLocaleCopy'
+import { commitLocaleEdit } from '../../../i18n/localeText'
 import { AdminLocaleEmptyNote, AdminLocaleTabs, type AdminEditLocale } from '../components/AdminLocaleTabs'
 
 function moveCard(list: ImpactNumber[], idIndex: number, beforeIndex: number | null): ImpactNumber[] {
@@ -111,24 +112,24 @@ export function AdminHomeNumbersPanel() {
             <span className="admin-field__label">섹션 제목</span>
             <input
               className="admin-input"
-              value={adminLocaleValue(editLocale, doc.homeTitle, doc.homeTitleEn)}
-              onChange={(e) => setDoc(en ? { ...doc, homeTitleEn: e.target.value } : { ...doc, homeTitle: e.target.value })}
+              value={adminLocaleInput(editLocale, doc.homeTitle, doc.homeTitleEn)}
+              onChange={(e) => setDoc(en ? { ...doc, homeTitleEn: commitLocaleEdit(e.target.value) } : { ...doc, homeTitle: e.target.value })}
             />
           </label>
           <label className="admin-field">
             <span className="admin-field__label">부제</span>
             <input
               className="admin-input"
-              value={adminLocaleValue(editLocale, doc.homeLead, doc.homeLeadEn)}
-              onChange={(e) => setDoc(en ? { ...doc, homeLeadEn: e.target.value } : { ...doc, homeLead: e.target.value })}
+              value={adminLocaleInput(editLocale, doc.homeLead, doc.homeLeadEn)}
+              onChange={(e) => setDoc(en ? { ...doc, homeLeadEn: commitLocaleEdit(e.target.value) } : { ...doc, homeLead: e.target.value })}
             />
           </label>
           <label className="admin-field">
             <span className="admin-field__label">기준일</span>
             <input
               className="admin-input"
-              value={adminLocaleValue(editLocale, doc.homeNote, doc.homeNoteEn)}
-              onChange={(e) => setDoc(en ? { ...doc, homeNoteEn: e.target.value } : { ...doc, homeNote: e.target.value })}
+              value={adminLocaleInput(editLocale, doc.homeNote, doc.homeNoteEn)}
+              onChange={(e) => setDoc(en ? { ...doc, homeNoteEn: commitLocaleEdit(e.target.value) } : { ...doc, homeNote: e.target.value })}
             />
           </label>
         </div>
@@ -188,8 +189,8 @@ export function AdminHomeNumbersPanel() {
                       className="admin-input"
                       style={{ flex: '1 1 180px', width: 'auto' }}
                       aria-label="문구"
-                      value={adminLocaleValue(editLocale, row.label, row.labelEn)}
-                      onChange={(e) => setCard(index, en ? { labelEn: e.target.value } : { label: e.target.value })}
+                      value={adminLocaleInput(editLocale, row.label, row.labelEn)}
+                      onChange={(e) => setCard(index, en ? { labelEn: commitLocaleEdit(e.target.value) } : { label: e.target.value })}
                     />
                     {!en ? (
                       <>
@@ -201,8 +202,8 @@ export function AdminHomeNumbersPanel() {
                         className="admin-input"
                         style={{ flex: '1 1 180px', width: 'auto' }}
                         aria-label="설명"
-                        value={adminLocaleValue('en', row.note, row.noteEn)}
-                        onChange={(e) => setCard(index, { noteEn: e.target.value })}
+                        value={adminLocaleInput('en', row.note, row.noteEn)}
+                        onChange={(e) => setCard(index, { noteEn: commitLocaleEdit(e.target.value) })}
                         placeholder="설명 (영문)"
                       />
                     )}

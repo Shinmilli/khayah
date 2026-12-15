@@ -8,7 +8,6 @@ import { formatWon } from '../features/financial-report/financialReportDefaults'
 import type { FinancialReportsPublicDocument } from '../features/financial-report/financialReportTypes'
 import { fetchFinancialReports } from '../services/api'
 import { fieldsForLocale } from '../features/content/fieldText'
-import { draftEnOr } from '../i18n/draftEn'
 import { preferEnglish } from '../i18n/localeText'
 import { useLocale } from '../i18n/LocaleContext'
 import { useKayaPages } from '../features/kaya/useKayaPages'
@@ -125,7 +124,7 @@ export function FinancialReportPage() {
   const kayaFields = fieldsForLocale(kaya?.fields ?? {}, locale)
   const show = (value: string, english?: string) => (locale === 'en' ? preferEnglish(value, english) : value)
   const actionLabel = (item: DisclosureItem) =>
-    locale === 'en' ? item.labelEn.trim() || draftEnOr(item.label) : item.label
+    locale === 'en' ? preferEnglish(item.label, item.labelEn) : item.label
   const ko = (key: string, fallback: string) => show(kayaFields[key]?.trim() || fallback)
   const fr = messages.pages.financialReport
   const nav = messages.nav

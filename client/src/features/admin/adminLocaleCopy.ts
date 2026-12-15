@@ -1,4 +1,5 @@
 import { draftEnOr } from '../../i18n/draftEn'
+import { CLEARED_LOCALE } from '../../i18n/localeText'
 import type { AdminEditLocale } from './components/AdminLocaleTabs'
 
 const STRUCTURAL = /(?:photo|image|src|href|url|logo|icon|json|mode|align|side|order|bg|band|size|color)$/i
@@ -36,9 +37,18 @@ function translateHtml(html: string): string {
     .join('<br />')
 }
 
+/** 영문 입력칸. 한 글자라도 고친 뒤에는 그 문장을 그대로 두고, 비우면 빈 칸을 유지한다. */
+export function adminLocaleInput(locale: AdminEditLocale, korean: string, english?: string | null, key?: string): string {
+  if (locale !== 'en') return korean
+  if (english === CLEARED_LOCALE) return ''
+  if (typeof english === 'string' && english.length > 0) return english
+  return adminLocaleValue('en', korean, undefined, key)
+}
+
 /** 영문 탭에서 공개 영어 화면과 같은 문장. 저장된 영문이 있으면 그것을 쓴다. */
 export function adminLocaleValue(locale: AdminEditLocale, korean: string, english?: string | null, key?: string): string {
   if (locale !== 'en') return korean
+  if (english === CLEARED_LOCALE) return ''
   const saved = english?.trim() ? english : ''
   if (saved && !/[가-힣]/.test(saved)) return saved
   if (key && isStructuralField(key)) return korean
@@ -54,7 +64,7 @@ export function projectLocaleFields(fields: Record<string, string>, locale: Admi
   const next = { ...fields }
   for (const [key, value] of Object.entries(fields)) {
     if (key.endsWith('.en')) continue
-    next[key] = adminLocaleValue('en', value, fields[`${key}.en`], key)
+    next[key] = adminLocaleInput('en', value, fields[`${key}.en`], key)
   }
   return next
 }
